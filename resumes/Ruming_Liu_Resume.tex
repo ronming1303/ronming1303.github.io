@@ -16,6 +16,7 @@
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
 \usepackage{fancyhdr}
+\usepackage[normalem]{ulem} % \uline: underline that can break across lines
 \usepackage[english]{babel}
 \usepackage{tabularx}
 \usepackage{fontawesome5}
@@ -40,6 +41,7 @@
 \pagestyle{fancy}
 \fancyhf{} % clear all header and footer fields
 \fancyfoot{}
+\setlength{\footskip}{4.1pt} % silences fancyhdr's footskip warning; footer is empty
 \renewcommand{\headrulewidth}{0pt}
 \renewcommand{\footrulewidth}{0pt}
 
@@ -58,7 +60,7 @@
 
 % Sections formatting
 \titleformat{\section}{
-  \vspace{-4pt}\scshape\raggedright\large\bfseries
+  \vspace{-4pt}\raggedright\large\bfseries
 }{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
 
 % Ensure that generate pdf is machine readable/ATS parsable
@@ -68,7 +70,7 @@
 % Custom commands
 \newcommand{\resumeItem}[1]{
   \item\small{
-    {#1 \vspace{-2pt}}
+    {#1\vspace{-2pt}}
   }
 }
 
@@ -84,6 +86,10 @@
       \textbf{#1} & \textbf{\small #2} \\
       \textit{\small#3} & \textit{\small #4} \\
     \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeEduLine}[4]{
+  \item \textbf{#1}, \textit{\small #2} \hfill \textit{\small #3} \textbf{\small $|$ #4}\vspace{-2pt}
 }
 
 \newcommand{\resumeSubSubheading}[2]{
@@ -123,11 +129,11 @@
 % \end{tabular*}
 
 \begin{center}
-    {\Huge \scshape RUMING LIU} \\ \vspace{1pt}
-    Hoboken, NJ $|$ Ph.D. candidate, CPT in 2026; expected graduation May 2027 \\ \vspace{1pt}
+    {\Huge \textbf{Ruming Liu}} \\ \vspace{1pt}
+    \raisebox{-0.1\height}\faMapMarker\ Hoboken, NJ ~
     \raisebox{-0.1\height}\faPhone\ +1 (571)-485-5233 ~ \href{mailto:rumingliu1303@gmail.com}{\raisebox{-0.2\height}\faEnvelope\  \textcolor{blue}{\underline{rumingliu1303@gmail.com}}} ~ 
-    % \href{www.linkedin.com/in/ruming-liu-609680176/}{\raisebox{-0.2\height}\faLinkedin\ \textcolor{blue}{\underline{https://www.linkedin.com/ruming-liu}}}  ~
-    \href{https://ronming1303.github.io}{\raisebox{-0.2\height}\faHome\ \textcolor{blue}{\underline{https://ronming1303.github.io}}}  ~
+    \href{https://ronming1303.github.io}{\raisebox{-0.2\height}\faHome\ \textcolor{blue}{\underline{Homepage}}} ~
+    \href{https://www.linkedin.com/in/ruming-liu-609680176/}{\raisebox{-0.2\height}\faLinkedin\ \textcolor{blue}{\underline{LinkedIn}}}
     % \href{https://github.com/}{Homepage: \underline{https://ronming1303.github.io}}
     \vspace{-8pt}
 \end{center}
@@ -136,18 +142,11 @@
 %-----------EDUCATION-----------
 \section{Education}
   \resumeSubHeadingListStart
-    \resumeSubheading
-      {Stevens Institute of Technology}{Sep. 2022 -- May. 2027}
-      {Doctor of Philosophy, Finance (Researches: Cryptocurrency, Blockchain \& Quantitative Finance)}{Hoboken, NJ, U.S.A}
-    \resumeSubheading
-      {University of Southern California}{Sep. 2019 -- Jun. 2021}
-      {Master of Science, Mathematical Finance}{Los Angeles, CA, U.S.A}
-    \resumeSubheading
-      {Jiangxi University of Finance and Economics}{Sep. 2015 -- Jun. 2019}
-      {Bachelor of Economics, Finance}{Nanchang, Jiangxi, China}
-    \resumeSubheading
-      {University of California San Diego}{Mar. 2018 -- Jun. 2018}
-      {Extension Program, Statistics}{La Jolla, CA, U.S.A}
+    \resumeEduLine{Stevens Institute of Technology}{Ph.D. in Finance}{Hoboken, NJ}{Sep. 2022 -- May. 2027}
+      \item[]\vspace{-5pt}{\small \textbf{Research Areas:} FinTech, Cryptocurrency \& Tokenization, Market Microstructure, Asset Pricing, Mutual Funds}\vspace{-2pt}
+      \item[]\vspace{-5pt}{\small \textbf{Dissertation:} Essays on Market Sentiment, Price Dispersion, and Market Microstructure in Cryptocurrency}\vspace{-2pt}
+    \resumeEduLine{University of Southern California}{M.S. in Mathematical Finance}{Los Angeles, CA}{Sep. 2019 -- Jun. 2021}
+    \resumeEduLine{Jiangxi University of Finance and Economics}{B.S. in Finance}{Nanchang, China}{Sep. 2015 -- Jun. 2019}
   \resumeSubHeadingListEnd
 \vspace{-16pt}
 % %------RELEVANT COURSEWORK-------
@@ -172,6 +171,17 @@
 %-----------EXPERIENCE-----------
 \section{Work Experience}
   \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {Stevens Institute of Technology}{Sep. 2022 -- Present}
+      {Ph.D. Researcher, Finance}{Hoboken, NJ, U.S.A}
+      \resumeItemListStart
+        \resumeItem{Rebuilt the tick-by-tick Bitcoin limit order book from Coinbase order-level data; detected microstructure manipulation (spoofing and layering) and validated it with on-chain wallet data; showed deceptive liquidity impacts returns. \\Presented at NYU, SWUFE, RCF-ECGI, INFORMS FE\&FinTech (2026); AFA PhD Poster (2027). \textbf{\textit{\uline{Under review at Management Science.}}} \textcolor{blue}{\href{https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5771502}{[SSRN]} \href{https://ronming1303.github.io/documents/spoofing_poster.pdf}{[Poster]}}}
+        \resumeItem{Measured cross-exchange price discrepancy across 80 centralized and decentralized crypto exchanges; linked arbitrage to market segmentation, decentralization, latency, capital control and liquidity frictions. \textbf{\textit{\uline{R\&R at JFQA.}}} \textcolor{blue}{\href{https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4816710}{[SSRN]}}}
+        \resumeItem{Showed sentiment is priced in crypto: built the CryptoSent index; sentiment-sensitive coins earn lower future returns, and a sentiment factor explains additional cross-sectional variation in crypto returns. FMA, TFA (2024). \textcolor{blue}{\href{https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4941032}{[SSRN]} \href{https://github.com/ronming1303/CryptoSent/tree/main}{[Data]}}}
+        \resumeItem{Maintain live research dashboards: crypto sentiment index, price discrepancy monitor, BTC order book imbalance. \textcolor{blue}{\href{https://ronming1303.github.io}{[Site]}}}
+        \resumeItem{Work in progress: attention-network-based large factor model for equity return prediction; flow-induced momentum in crypto-exposed mutual funds. \textcolor{blue}{\href{https://ronming1303.github.io/documents/Crypto_Mutual_Fund_Slide.pdf}{[Slides]}} \textcolor{blue}{\href{https://ronming1303.github.io}{[More projects on homepage]}}}
+      \resumeItemListEnd
 
     \resumeSubheading
       {Moody’s Analytics}{Sep. 2021 -- Sep. 2022}
@@ -216,23 +226,6 @@ Default, Distance to Default, Implied Rating, G-Correlation, Credit Migration, R
   \resumeSubHeadingListEnd
 \vspace{-16pt}
 
-%-----------PROJECTS-----------
-\section{Selected Research}
-\noindent
-{\small
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X@{\hspace{12pt}}r@{}}
-\textbf{Deceptive Liquidity: Spoofing and Layering in Cryptocurrency Markets} \textcolor{blue}{\href{https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5771502}{[SSRN]} \href{https://ronming1303.github.io/documents/CryptoSpoofSWUFE061626.pdf}{[Slides]} \href{https://ronming1303.github.io/documents/spoofing_poster.pdf}{[Poster]}} & \textbf{Mar. 2025} \\
-{\footnotesize Presented at: NYU, SWUFE, RCF-ECGI, INFORMS FE\&FinTech (2026); AFA PhD Poster (2027).} & \\[2pt]
-\textbf{Price Dispersion under Arbitrage Frictions: Evidence from Centralized and Decentralized Cryptocurrency Exchanges} \textcolor{blue}{\href{https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4816710}{[SSRN]} \href{https://ronming1303.github.io/documents/CryptoExchangeArbitrage.pdf}{[Slides]}} & \textbf{Mar. 2024} \\
-{\footnotesize \textbf{\textit{R\&R: Journal of Financial and Quantitative Analysis (JFQA).}} Presented at: Stevens Financial Engineering Seminar (2025).} & \\[2pt]
-\textbf{Sentiment in the Cross Section of Cryptocurrency Returns} \textcolor{blue}{\href{https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4941032}{[SSRN]} \href{https://ronming1303.github.io/documents/CryptoSentiment_FMA2024.pdf}{[Slides]} \href{https://github.com/ronming1303/CryptoSent/tree/main}{[Data]}} & \textbf{Dec. 2023} \\
-{\footnotesize Presented at: FMA, TFA (2024).} & \\[2pt]
-\textbf{Flow-Induced Momentum in Mutual Funds: Evidence from Crypto Exposure} \textcolor{blue}{\href{https://ronming1303.github.io/documents/Crypto_Mutual_Fund_Slide.pdf}{[Slides]}} & \textbf{Apr. 2026} \\[2pt]
-\textbf{Attention Based Large Factor Model} \textcolor{blue}{\href{https://ronming1303.github.io/documents/reinforcement_learning_notes_for_finance.pdf}{[Notes]}} & \textbf{Mar. 2026} \\[2pt]
-\end{tabularx}
-}\par
-\vspace{-6pt}
-
 %-----------ACADEMIC ACTIVITIES-----------
 \section{Teaching, Professional Service \& Honors}
 \begin{itemize}[leftmargin=0in, label={}, itemsep=0pt, parsep=0pt]
@@ -240,6 +233,7 @@ Default, Distance to Default, Implied Rating, G-Correlation, Credit Migration, R
   \item \textbf{Teaching:} Instructor, QF 103: Introduction to Financial Tools \& Technology, Stevens (Fall 2026).
   \item \textbf{Professional Service:} Discussant, FMA Annual Meeting (2026). Poster Presenter, AFA Annual Meeting (2027). 
   \item \textbf{Honors:} AFA Travel Grant (2027); FMA Travel Grant (2026); Doctoral Fellowship, Stevens (2022).
+  \item \textbf{Media Coverage:} Spoofing research featured on AInvest.com; crypto sentiment research featured on CCN.com.
 \end{itemize}
 \vspace{-16pt}
 
@@ -247,11 +241,12 @@ Default, Distance to Default, Implied Rating, G-Correlation, Credit Migration, R
 \section{Technical Skills}
  \begin{itemize}[leftmargin=0in, label={}, itemsep=0pt, parsep=0pt]
     \small
-    \item \textbf{Programming \& Statistical Tools:} Python, R, MATLAB, Stata, SAS, SPSS.
-    \item \textbf{Systems \& Databases:} Linux, Git, PostgreSQL, MySQL, MongoDB.
+    \item \textbf{Programming \& Statistical Tools:} Python, R, MATLAB, Stata, SAS, SPSS, JavaScript, HTML.
+    \item \textbf{Systems \& Databases:} Linux, Git, AWS, \LaTeX, PostgreSQL, MySQL, MongoDB.
     \item \textbf{Blockchain Development:} Solidity, Rust, Vyper, Brownie; Bitcoin and Ethereum protocols.
-    \item \textbf{AI \& Automation:} Claude Code, Codex, LangGraph; API integration and web scraping.
+    \item \textbf{AI \& Automation:} Claude Code, Codex, LangGraph, OpenRouter; API integration and web scraping.
     \item \textbf{Certification:} Passed FRM Part I (2017).
+    \item \textbf{Languages:} English (fluent), Mandarin (native).
  \end{itemize}
  \emph{Last updated {\today}.}
  \vspace{-16pt}
