@@ -1,0 +1,203 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Ps}{\mathbb{P}^*}
+\newcommand{\Es}{\mathbb{E}^{*}}
+\newcommand{\key}[1]{{\color{red}#1}}
+
+\newtheorem{proposition}{Proposition}
+
+\title{Interest Rates\\ Term Structure}
+\author{Ruming Liu}
+\date{2020\\ {\normalsize (Revised version: December 2026)}}
+
+\begin{document}
+\maketitle
+
+\section{Zero Coupon Bonds}
+\begin{definition}
+The price at time $t$ of a zero coupon bond that pays $1$ dollar at the maturity date $T$ is denoted by $p(t,T)$.
+\end{definition}
+\begin{itemize}
+  \item Clearly $p(T,T)=1$. We also assume that, for each fixed $t$, $p(t,T)$ is differentiable with respect to $T$. In other words, at a fixed time $t$ the graph of bond prices over all possible maturities is smooth. This graph is called the \emph{term structure at $t$}.
+  \item As we will see later, for a fixed maturity $T$, $p(t,T)$ is a stochastic process in $t$. It typically involves Brownian motion, so it is not smooth like the term structure curve.
+\end{itemize}
+
+\section{Interest Rates}
+\begin{itemize}
+  \item Given the prices of zero coupon bonds, we want to define interest rates based on them. Suppose we stand at time $t$ and fix two other points in time, $S$ and $T$, with $t<S<T$. Two basic rates for the period $[S,T]$ are
+  \begin{align}
+    \text{LIBOR rate:}\quad & L=\frac{1}{T-S}\left(\frac{p(t,S)}{p(t,T)}-1\right),\\
+    \text{continuously compounded forward rate:}\quad & R=\frac{1}{T-S}\log\frac{p(t,S)}{p(t,T)} .
+  \end{align}
+\end{itemize}
+\clearpage
+\begin{definition}[Interest rates]\label{def:rates}\leavevmode
+\begin{enumerate}
+  \item The simple forward rate (LIBOR forward rate) for $[S,T]$ contracted at $t$:
+  \begin{equation}
+    L(t;S,T)=-\frac{p(t,T)-p(t,S)}{(T-S)\,p(t,T)} .
+  \end{equation}
+  \item The simple spot rate (LIBOR spot rate) for $[S,T]$:
+  \begin{equation}
+    L(S,T)=-\frac{p(S,T)-1}{(T-S)\,p(S,T)} .
+  \end{equation}
+  \item The continuously compounded forward rate for $[S,T]$ contracted at $t$:
+  \begin{equation}
+    R(t;S,T)=-\frac{\log p(t,T)-\log p(t,S)}{T-S} .
+  \end{equation}
+  \item The continuously compounded spot rate for $[S,T]$:
+  \begin{equation}
+    R(S,T)=-\frac{\log p(S,T)}{T-S} .
+  \end{equation}
+  \item The instantaneous forward rate with maturity $T$, contracted at $t$:
+  \begin{equation}
+    \key{f(t,T)=-\frac{\partial\log p(t,T)}{\partial T}} .
+  \end{equation}
+  \item The instantaneous short rate at time $t$:
+  \begin{equation}
+    \key{r(t)=f(t,t)} .
+  \end{equation}
+\end{enumerate}
+\end{definition}
+\begin{itemize}
+  \item A spot rate is a forward rate whose contracting time coincides with the start of the interval over which the rate is effective, i.e.\ $t=S$. The instantaneous forward rate is the limit of the continuously compounded forward rate as $S\to T$.
+\end{itemize}
+\begin{definition}[Money account]\label{def:B}
+The money account process is
+\begin{equation}
+  B_t=e^{\int_0^tr(s)\,ds} .
+\end{equation}
+\end{definition}
+\begin{lemma}\label{lem:p}
+For $t\le s\le T$,
+\begin{equation}
+  p(t,T)=p(t,s)\,e^{-\int_s^Tf(t,u)\,du},
+\end{equation}
+and in particular
+\begin{equation}
+  \key{p(t,T)=e^{-\int_t^Tf(t,u)\,du}} .
+\end{equation}
+\end{lemma}
+The proof follows directly from the definition of $f(t,T)$.
+
+\section{Short Rate Models}
+\subsection{Setup}
+\begin{itemize}
+  \item In this section we ask how to model an arbitrage-free price of a zero coupon bond. Lemma~\ref{lem:p} relates $p(t,T)$ to $f(t,u)$ for $u\in(t,T)$, and $r$ is related to $f$. Intuitively, $p(t,T)$ should therefore depend on the short rate.
+  \item We first \textbf{assume} that, under the objective probability measure $\Prob$, the short rate solves an SDE of the form
+  \begin{equation}\label{eq:r}
+    dr(t)=\mu(t,r(t))\,dt+\sigma(t,r(t))\,dW_t .
+  \end{equation}
+  \item By Definition~\ref{def:B}, the process $B$ satisfies
+  \begin{equation}
+    dB(t)=r(t)B(t)\,dt .
+  \end{equation}
+  In financial terms, $B$ is the value of a bank account.
+  \item We also \textbf{assume} that there is a market for zero coupon $T$-bonds for every maturity $T$. The market therefore contains infinitely many assets.
+\end{itemize}
+
+\subsection{Does the Short Rate Determine Bond Prices?}
+\begin{itemize}
+  \item \textbf{Question:} Are bond prices uniquely determined by the short rate $r$? \key{\textbf{Answer: No!}}
+  \item By the fundamental theorems of asset pricing (see [1]), a market with only the bank account is incomplete: there is one Brownian motion but no asset other than the risk-free one. All we can do is put our initial money in the bank. It is impossible to replicate an interest rate derivative, even one as simple as a $T$-bond. Knowing the short rate alone is therefore not enough to price a $T$-bond.
+  \item Another way to see this is to regard the $T$-bond as an interest rate derivative. In the Black--Scholes model the underlying asset is a stock, which is traded at a known price. Here the underlying is the short rate, which cannot be bought or sold in the market.
+  \item The mathematical explanation is given in Section~\ref{sec:back}.
+\end{itemize}
+We cannot determine a unique price for a particular bond, but this does not mean that bond prices can take any form:
+\begin{itemize}
+  \item The prices of bonds with different maturities must satisfy certain internal consistency relations, otherwise there would be arbitrage in the bond market.
+  \item If we take the price of one ``benchmark'' bond as given, the prices of all other bonds with shorter maturities are uniquely determined by it. (With one benchmark bond in addition to the risk-free asset, there is one risky asset for one Brownian motion, which guarantees completeness.)
+\end{itemize}
+
+\subsection{Bond Price Dynamics}
+\begin{itemize}
+  \item Suppose that there is a market for $T$-bonds for every $T$ and that the market is arbitrage-free. We further \textbf{assume} that, for every $T$, the price of a $T$-bond has the form
+  \begin{equation}
+    p(t,T)=F(t,r(t);T),
+  \end{equation}
+  where $F$ is a smooth function of three real variables.
+  \item Earlier we assumed that $p(t,T)$ is differentiable with respect to $T$. Is there a contradiction between $p(t,T)$ and $F(t,r(t);T)$? No. By \eqref{eq:r}, $r(t)$ is not smooth in $t$, so by the chain rule $F(t,r(t);T)$ is not differentiable with respect to $t$. Both are differentiable only with respect to $T$.
+  \item It is easiest to think of $F$ as a function of $t$ and $r$, with $T$ as a parameter, so we also write $F^T(t,r)$. The main problem is to find out what $F^T$ can look like in an arbitrage-free market. Clearly,
+  \begin{equation}
+    F^T(T,r)=1,\qquad\forall\,r .
+  \end{equation}
+  \item By It\^o's formula, the price dynamics of the $T$-bond are
+  \begin{equation}\label{eq:F}
+    dF^T=F^T\alpha_T\,dt+F^T\sigma_T\,dW_t,
+  \end{equation}
+  \begin{equation}\label{eq:alpha}
+    \alpha_T=\frac{F_t^T+\mu F_r^T+\frac12\sigma^2F_{rr}^T}{F^T},\qquad
+    \sigma_T=\frac{\sigma F_r^T}{F^T} .
+  \end{equation}
+\end{itemize}
+
+\subsection{No-Arbitrage Condition}
+\begin{itemize}
+  \item By the first fundamental theorem, a market is arbitrage-free if and only if there is an equivalent probability measure under which the discounted prices of all assets are martingales. From \eqref{eq:F},
+  \begin{equation}
+    d\,\frac{F^T(t,r_t)}{B_t}=\frac{F^T(t,r_t)}{B_t}\left[(\alpha_T-r_t)\,dt+\sigma_T\,dW_t\right] .
+  \end{equation}
+  \item By Girsanov's theorem, we can change the measure with $\theta_T=-\frac{\alpha_T-r_t}{\sigma_T}$. If $\theta_T$ depends on $T$, different $T$-bonds need different measures to make their discounted prices martingales, and the market is not arbitrage-free. Only when $\theta_T$ does not depend on $T$ are all discounted bond prices martingales under the same measure.
+\end{itemize}
+\begin{proposition}\label{prop:theta}
+If the market is arbitrage-free, there exists a process $\theta(t,r_t)$ such that
+\begin{equation}
+  \key{\theta(t,r_t)=-\frac{\alpha_T-r_t}{\sigma_T}\quad\text{for all }T} .
+\end{equation}
+\end{proposition}
+\begin{itemize}
+  \item The quantity $\frac{\alpha_T-r_t}{\sigma_T}$ is usually called the Sharpe ratio. Proposition~\ref{prop:theta} says that bonds of all maturities have the same Sharpe ratio. Note that $\theta(t,r_t)$, and hence the measure $\Prob^\theta$, may not be unique.
+\end{itemize}
+
+\subsection{The Term Structure Equation}
+\begin{itemize}
+  \item Substituting \eqref{eq:alpha} into $\theta_T$ gives
+  \begin{equation}
+    \theta(t,r_t)=-\frac{F_t^T+\mu F_r^T+\frac12\sigma^2F_{rr}^T-r_tF^T}{\sigma F_r^T} ,
+  \end{equation}
+  so $F^T$ satisfies the \textbf{term structure equation}
+  \begin{equation}\label{eq:tse}
+  \key{\left\{
+  \begin{aligned}
+    &F_t^T+(\mu+\theta\sigma)F_r^T+\tfrac12\sigma^2F_{rr}^T-r_tF^T=0,\\
+    &F^T(T,r_T)=1 .
+  \end{aligned}
+  \right.}
+  \end{equation}
+  This PDE can be solved for any given $\theta(t,r_t)$.
+  \item By the Feynman--Kac representation theorem (see [2]), the solution of \eqref{eq:tse} is
+  \begin{equation}\label{eq:fk}
+    \key{F^T(t,r_t)=\E^{\Prob^\theta}\left[e^{-\int_t^Tr_s\,ds}\,\Big|\,\F_t\right]} .
+  \end{equation}
+\end{itemize}
+
+\section{Back to the Question}\label{sec:back}
+\begin{itemize}
+  \item Are bond prices uniquely determined by the short rate $r$? We can now see the answer clearly. The risk-neutral measure is not unique, so the expectation in \eqref{eq:fk} may take different values under different measures.
+  \item The argument can also be turned around. Once the market has determined the dynamics of one benchmark bond, it has implicitly fixed $\theta$ through Proposition~\ref{prop:theta}. All other bond prices then follow from the term structure equation, in terms of the benchmark bond and the short rate.
+  \item This again illustrates that arbitrage pricing always means pricing derivatives in terms of some price processes that are given in advance.
+\end{itemize}
+
+\section{Reference}
+\begin{itemize}
+  \item[$\blacksquare$] Original note:\\ \url{https://zhuanlan.zhihu.com/p/110055526}
+  \item[$\blacksquare$] Bj\"ork, T., \emph{Arbitrage Theory in Continuous Time}, Oxford University Press.
+  \item[{[1]}] Fundamental Theorems of Asset Pricing (in Chinese):\\ \url{https://zhuanlan.zhihu.com/p/106374643}
+  \item[{[2]}] Feynman--Kac formula, lecture notes:\\ \url{http://hsrm-mathematik.de/WS201516/master/option-pricing/Feynman-Kac-Formula.pdf}
+\end{itemize}
+\end{document}

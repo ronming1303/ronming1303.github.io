@@ -1,0 +1,169 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Et}{\widetilde{\mathbb{E}}}
+\newcommand{\pt}{\tilde{p}}
+\newcommand{\qt}{\tilde{q}}
+\newcommand{\key}[1]{{\color{red}#1}}
+
+\title{American Options, Stopping Times,\\ Supermartingales and the\\ Doob--Meyer Decomposition}
+\author{Ruming Liu}
+\date{September 2019\\ {\normalsize (English version: December 2026)}}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+The options priced so far have been European options, which can only be exercised or abandoned at expiry. This note discusses the pricing of American options and how they relate to martingales.
+
+\section{American Options on a Binomial Tree}
+\begin{itemize}
+  \item Consider the American option on a stock whose price follows the process below.
+  \begin{center}
+  \begin{tikzpicture}[every node/.style={draw,rounded corners=2pt,minimum width=2cm,minimum height=0.8cm}]
+    \node (s) at (0,0) {$S_0$};
+    \node (u) at (4,0.8) {$S_1(H)$};
+    \node (d) at (4,-0.8) {$S_1(T)$};
+    \node (uu) at (8,1.6) {$S_2(HH)$};
+    \node (ud) at (8,0) {$S_2(HT)$};
+    \node (dd) at (8,-1.6) {$S_2(TT)$};
+    \draw (s.east)--(u.west) (s.east)--(d.west) (u.east)--(uu.west) (u.east)--(ud.west) (d.east)--(ud.west) (d.east)--(dd.west);
+  \end{tikzpicture}
+  \end{center}
+  \item Let $g(S_t)$ be the payoff from exercising at time $t$, let $Y_t$ be the value of the American option, and let $\{p,q\}$ be the risk-neutral probabilities. Because the option may be exercised early, its value is
+  \begin{align}
+    Y_T(S_T)&=\max\{g(S_T),\,0\},\\
+    \key{Y_t(S_t)}&\key{=\max\left\{g(S_t),\;\frac{pY_{t+1}(uS_t)+qY_{t+1}(dS_t)}{1+r}\right\}} .
+  \end{align}
+  \item As with a European option, we work backwards from expiry. The difference is that at each node we check whether early exercise is optimal and, if so, adjust the option value with the formula above. Otherwise the method has much in common with the European binomial tree.
+\end{itemize}
+
+\section{Stopping Times}
+\begin{definition}[Stopping time]
+A map $\tau:\Omega\to\{0,1,2,\ldots,\infty\}$ is a stopping time if
+\begin{equation}
+  \{\tau=t\}=\{\omega\in\Omega:\tau(\omega)=t\}\in\F_t,\qquad\forall\, t\le\infty .
+\end{equation}
+\end{definition}
+\begin{itemize}
+  \item A stopping time is therefore a random variable that takes non-negative integer values and may be infinite.
+  \item The decision to stop at time $\tau$ depends only on the information up to and including time $\tau$. No information about the future path is needed. An everyday example is ``I have won three ranked games, so I stop playing for today'': the decision to stop depends only on what has already happened.
+\end{itemize}
+
+\begin{theorem}
+$\tau$ is a stopping time $\;\Leftrightarrow\;$ $\{\tau\le t\}\in\F_t,\ \forall\, t\le\infty$.
+\end{theorem}
+\begin{proof}
+($\Rightarrow$) Suppose $\{\tau=t\}\in\F_t$ for all $t$. Then $\{\tau=0\}\in\F_0\subset\F_t$, $\{\tau=1\}\in\F_1\subset\F_t$, and so on. Hence
+\begin{equation}
+  \{\tau\le t\}=\bigcup_{s\le t}\{\tau=s\}\in\F_t .
+\end{equation}
+($\Leftarrow$) Suppose $\{\tau\le t\}\in\F_t$ for all $t$. Then $\{\tau\le t-1\}\in\F_{t-1}\subset\F_t$, and hence
+\begin{equation}
+  \{\tau=t\}=\{\tau\le t\}\setminus\{\tau\le t-1\}=\{\tau\le t\}\cap\{\tau\le t-1\}^{\complement}\in\F_t .
+\end{equation}
+\end{proof}
+This gives a second way to check whether a random time is a stopping time.
+
+\section{Supermartingales}
+\begin{definition}[Supermartingale]
+An adapted process $X$ ($X_t$ is $\F_t$-measurable for every $t$) is a supermartingale if
+\begin{equation}
+  \key{\E[X_{t+1}\mid\F_t]\le X_t,\qquad\forall\, t} .
+\end{equation}
+A submartingale is defined in the same way with the inequality reversed.
+\end{definition}
+
+We state the following lemma without proof.
+\begin{lemma}\leavevmode
+\begin{enumerate}
+  \item $X$ is a supermartingale $\Leftrightarrow$ $-X$ is a submartingale.
+  \item $X$ is a martingale $\Leftrightarrow$ $X$ is both a supermartingale and a submartingale.
+  \item $X$ is a supermartingale $\Leftrightarrow$ $\E[X_{t_2}\mid\F_{t_1}]\le X_{t_1},\ \forall\, t_1<t_2$. In particular, $\E[X_T\mid\F_t]\le X_t,\ \forall\, t\le T$.
+  \item $X$ is a supermartingale $\Rightarrow$ $\E[X_{t_2}]\le\E[X_{t_1}],\ \forall\, t_1<t_2$.
+\end{enumerate}
+\end{lemma}
+
+\section{Doob--Meyer Decomposition}
+The Doob--Meyer decomposition\footnote{In discrete time this result is also known as the Doob decomposition.} links martingales and supermartingales.
+
+\begin{theorem}[Doob--Meyer decomposition]
+If $X$ is a supermartingale, there exists a unique pair of adapted processes $(M,k)$ such that
+\begin{enumerate}
+  \item[(1)] $\key{X_t=M_t-k_t},\ \forall\, t$;
+  \item[(2)] $M$ is a martingale;
+  \item[(3)] $k_0=0$, $k$ is increasing, and $k_t$ is $\F_{t-1}$-measurable for all $t\ge1$ (such a process is called predictable).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof of uniqueness]
+Suppose $M$ and $k$ satisfy (1)--(3). Then
+\begin{equation}
+\begin{aligned}
+  \E[X_t-X_{t+1}\mid\F_t]&=\E[(M_t-k_t)-(M_{t+1}-k_{t+1})\mid\F_t]\\
+  &=M_t-k_t-M_t+k_{t+1}\\
+  &=k_{t+1}-k_t .
+\end{aligned}
+\end{equation}
+Similarly,
+\begin{equation*}
+\begin{aligned}
+  \E[X_{t-1}-X_t\mid\F_{t-1}]&=k_t-k_{t-1},\\
+  &\;\;\vdots\\
+  \E[X_0-X_1\mid\F_0]&=k_1-k_0=k_1 .
+\end{aligned}
+\end{equation*}
+Summing both sides gives
+\begin{equation}\label{eq:k}
+  \key{k_{t+1}=\sum_{s=0}^{t}\E[X_s-X_{s+1}\mid\F_s]} .
+\end{equation}
+So $k$ is uniquely determined by $X$, and by (1) $M$ is unique as well.
+\end{proof}
+
+\begin{proof}[Proof of existence]
+Define $k$ by \eqref{eq:k} with $k_0=0$, and let $M_t=X_t+k_t$.
+\begin{itemize}
+  \item Condition (1) holds by construction.
+  \item Condition (3): since $X$ is a supermartingale,
+  \begin{equation}
+    k_{t+1}-k_t=\E[X_t-X_{t+1}\mid\F_t]\ge0,
+  \end{equation}
+  so $k$ is increasing. Moreover, $\E[X_s-X_{s+1}\mid\F_s]$ is $\F_s$-measurable and $\F_s\subset\F_t$ for all $s=0,1,\ldots,t$. Hence $k_{t+1}$ is $\F_t$-measurable, so $k$ is predictable.
+  \item Condition (2):
+  \begin{equation}
+  \begin{aligned}
+    \E[M_{t+1}\mid\F_t]-M_t&=\E[M_{t+1}-M_t\mid\F_t]\\
+    &=\E[(X_{t+1}+k_{t+1})-(X_t+k_t)\mid\F_t]\\
+    &=\E[X_{t+1}\mid\F_t]-X_t+k_{t+1}-k_t=0 ,
+  \end{aligned}
+  \end{equation}
+  so $M$ is a martingale.\qedhere
+\end{itemize}
+\end{proof}
+The theorem says that a supermartingale can be decomposed into a martingale minus a predictable increasing process.
+
+\section{Summary}
+\begin{itemize}
+  \item This note introduced the binomial pricing method for American options, together with stopping times and supermartingales.
+  \item A European option can only be exercised at expiry, and its discounted value is a martingale under the risk-neutral measure. An American option adds the possibility of early exercise.
+  \item Later notes will show that the early exercise time of an American option is a stopping time and that the discounted value of an American option is a supermartingale. They will also look more closely at the process associated with a stopping time (the stopped process), and when it is a martingale.
+\end{itemize}
+
+\section{Reference}
+\begin{itemize}
+  \item[$\blacksquare$] Original note (in Chinese):\\ \url{https://zhuanlan.zhihu.com/p/84907455}
+\end{itemize}
+\end{document}

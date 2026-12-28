@@ -1,0 +1,134 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Ps}{\mathbb{P}^*}
+\newcommand{\Es}{\mathbb{E}^{*}}
+\newcommand{\key}[1]{{\color{red}#1}}
+
+\title{Risk Neutral and PDE Method\\ of American Option}
+\author{Ruming Liu}
+\date{February 2020\\ {\normalsize (English version: December 2026)}}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+The previous note, \emph{Risk Neutral and PDE Method of Black-Scholes Model}, priced European options. This note discusses the risk-neutral method, the PDE method and the hedging strategy for American options.
+
+\section{Setup}
+\begin{itemize}
+  \item $B_t=e^{rt}$ is the discounting process, $Y_t$ is the value of the American option at time $t$, and $L_t$ is its payoff if exercised at time $t$. $\Ps$ is the measure defined by Girsanov's theorem in the previous note.
+  \item We easily obtain
+  \begin{equation}
+  \begin{aligned}
+    dB_t&=rB_t\,dt,\\
+    dS_t&=S_t[\mu\,dt+\sigma\,dW_t]=S_t[r\,dt+\sigma\,dW_t^*],\\
+    d\frac{1}{B_t}&=-\frac{r}{B_t}\,dt .
+  \end{aligned}
+  \end{equation}
+\end{itemize}
+We again state the following definitions and properties without proof.
+\begin{enumerate}
+  \item[(1)] The discounted value of the option is
+  \begin{equation}
+    \frac{Y_t}{B_t}:=\sup_{t\le\tau\le T}\E^{\Ps}\left[\frac{L_\tau}{B_\tau}\,\Big|\,\F_t\right] .
+  \end{equation}
+  \item[(2)] If $Y_0=\E^{\Ps}\left[L_{\tau^*}/B_{\tau^*}\right]$, we call $\tau^*$ an optimal stopping time. It is given by $\tau^*=\inf\{t\ge0:Y_t=L_t\}$.
+  \item[(3)] $Y_t/B_t$ is a supermartingale under $\Ps$.
+  \item[(4)] By the Doob--Meyer decomposition, this supermartingale can be split into a martingale and an increasing process that starts from $0$. The increasing process is linked to the value of early exercise: its expected value at expiry is the early exercise premium of the American option over the European one.
+\end{enumerate}
+
+\section{Super-Hedging}
+\begin{itemize}
+  \item How do we hedge an American option? As discussed in discrete time, the discounted value of a self-financing portfolio is a martingale under $\Ps$, whereas the discounted value of an American option is a supermartingale. Hedging a supermartingale with a martingale leads to super-hedging.
+\end{itemize}
+\begin{definition}[Super-hedging]\leavevmode
+\begin{enumerate}
+  \item[(1)] A portfolio $(\lambda,h)$ is a super-hedge if $V_t\ge L_t$ for all $t$.
+  \item[(2)] A super-hedge becomes a perfect hedge if $V_{\tau^*}=L_{\tau^*}$.
+\end{enumerate}
+\end{definition}
+\begin{itemize}
+  \item The definition is reasonable. Condition (1) ensures that the seller has enough money to pay whenever the buyer exercises. Condition (2) ensures that, if the buyer exercises at the optimal stopping time, the outcome is zero-sum.
+  \item This implies that we are in essence hedging the martingale part of the Doob--Meyer decomposition. If the buyer does not exercise at the optimal time, the seller earns the profit from the super-hedge.
+\end{itemize}
+
+\section{Hedging Parameters}
+\begin{itemize}
+  \item We now solve for the hedging parameters $(\lambda,h)$. By the Doob--Meyer decomposition,
+  \begin{equation}
+    \frac{Y_t}{B_t}=M_t-K_t ,
+  \end{equation}
+  where $M_t$ is a $\Ps$-martingale. By the martingale representation theorem, it can be written in terms of the Brownian motion under $\Ps$:
+  \begin{equation}
+    dM_t=\eta_t\,dW_t^* .
+  \end{equation}
+  \item The value of a self-financing portfolio is $V_t=\lambda_tB_t+h_tS_t$, with
+  \begin{equation}
+    dV_t=(\lambda_trB_t+h_tS_tr)\,dt+h_tS_t\sigma\,dW_t^* .
+  \end{equation}
+  \item Its discounted value satisfies
+  \begin{equation}
+    d\frac{V_t}{B_t}=\frac{r(\lambda_tB_t+h_tS_t-V_t)}{B_t}\,dt+\frac{h_tS_t\sigma}{B_t}\,dW_t^*=\frac{h_tS_t\sigma}{B_t}\,dW_t^* .
+  \end{equation}
+  \item Matching the portfolio with the martingale part gives the system
+  \begin{equation}
+  \left\{
+  \begin{aligned}
+    &\frac{h_tS_t\sigma}{B_t}\,dW_t^*=\eta_t\,dW_t^*,\\
+    &\lambda_tB_t+h_tS_t=B_tM_t ,
+  \end{aligned}
+  \right.
+  \end{equation}
+  whose solution is
+  \begin{equation}
+    \key{h_t=\frac{\eta_tB_t}{S_t\sigma},\qquad \lambda_t=M_t-\frac{\eta_t}{\sigma}} .
+  \end{equation}
+\end{itemize}
+
+\section{PDE Method}
+\begin{itemize}
+  \item We now price and hedge the American option with the PDE method. This part needs some strict assumptions, which are not discussed here. Let $L_t=g(t,S_t)$ and $Y_t=u(t,S_t)$. By It\^o's formula,
+  \begin{equation}
+    d\frac{u(t,S_t)}{B_t}=\frac{u_t+rS_tu_x+\frac12\sigma^2S_t^2u_{xx}-ru}{B_t}\,dt+\frac{S_t}{B_t}u_x\sigma\,dW_t^* .
+  \end{equation}
+  \item The two terms are naturally the two parts of the Doob--Meyer decomposition:
+  \begin{equation}
+  \begin{aligned}
+    dM_t&=\frac{S_t}{B_t}u_x\sigma\,dW_t^*,\\
+    -dK_t&=\frac{u_t+rS_tu_x+\frac12\sigma^2S_t^2u_{xx}-ru}{B_t}\,dt=:\frac{\mathcal{L}u}{B_t}\,dt .
+  \end{aligned}
+  \end{equation}
+  \item Since $K_t$ is increasing, $\mathcal{L}u\le0$. Since the option is worth at least its payoff, $g-u\le0$. At every point at least one of the two holds with equality: before exercise $K_t$ does not increase and $\mathcal{L}u=0$; in the exercise region $u=g$. Hence
+  \begin{equation}
+    \key{\max\{\mathcal{L}u,\;g-u\}=0,\qquad u(T,x)=g(T,x)} .
+  \end{equation}
+  This is the PDE of the American option, which can then be solved.
+  \item For the hedging parameter, the previous section shows that we only need to hedge the martingale part:
+  \begin{equation}
+    \frac{h_tS_t\sigma}{B_t}\,dW_t^*=\frac{S_t}{B_t}u_x\sigma\,dW_t^*
+    \;\Rightarrow\;\key{h_t=u_x(t,S_t)} .
+  \end{equation}
+  This gives the hedging strategy.
+\end{itemize}
+
+\section{Reference}
+\begin{itemize}
+  \item[$\blacksquare$] Original note (in Chinese):\\ \url{https://zhuanlan.zhihu.com/p/105325456}
+  \item[$\blacksquare$] Risk Neutral and PDE Method of Black-Scholes Model (in Chinese):\\ \url{https://zhuanlan.zhihu.com/p/96875039}
+\end{itemize}
+\end{document}

@@ -1,0 +1,197 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Ps}{\mathbb{P}^*}
+\newcommand{\Es}{\mathbb{E}^{*}}
+\newcommand{\key}[1]{{\color{red}#1}}
+
+\title{From Brownian Motion\\ to Stochastic Integral}
+\author{Ruming Liu}
+\date{December 2019\\ {\normalsize (English version: December 2026)}}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+This note has four parts. The first introduces the random walk in discrete time and its properties. The second moves to a continuous-time process, Brownian motion. The third introduces integrals with respect to Brownian motion, that is, stochastic integrals. The fourth presents It\^o's formula, which handles functions of processes driven by Brownian motion.
+
+\section{Random Walk}
+\begin{itemize}
+  \item We focus on the symmetric random walk. Toss a coin repeatedly, with probability $0.5$ each for heads ($H$) and tails ($T$). Write the outcome as $\omega=\omega_1\omega_2\ldots$, and let $X_i=1$ if $\omega_i=H$ and $X_i=-1$ if $\omega_i=T$.
+\end{itemize}
+\begin{definition}[Symmetric random walk]
+The process $M_k$, $k=0,1,2,\ldots$, is a symmetric random walk if
+\begin{equation}
+  M_0=0,\qquad M_k=\sum_{i=1}^{k}X_i,\quad k=1,2,\ldots
+\end{equation}
+\end{definition}
+\begin{itemize}
+  \item The random walk has independent increments: the increments
+  \begin{equation}
+    M_{k_{i+1}}-M_{k_i}=\sum_{j=k_i+1}^{k_{i+1}}X_j
+  \end{equation}
+  over non-overlapping time intervals are independent. Each has mean zero and variance
+  \begin{equation}
+    \mathrm{Var}[M_{k_{i+1}}-M_{k_i}]=\sum_{j=k_i+1}^{k_{i+1}}\mathrm{Var}[X_j]=k_{i+1}-k_i .
+  \end{equation}
+  \item The random walk is a martingale. For $t<s$,
+  \begin{equation}
+  \begin{aligned}
+    \E[M_s\mid\F_t]&=\E[(M_s-M_t)+M_t\mid\F_t]=\E[M_s-M_t\mid\F_t]+M_t\\
+    &=\E[M_s-M_t]+M_t=M_t .
+  \end{aligned}
+  \end{equation}
+\end{itemize}
+\begin{definition}[Quadratic variation]
+The quadratic variation of the random walk is
+\begin{equation}
+  [M,M]_k=\sum_{j=1}^{k}(M_j-M_{j-1})^2=\sum_{j=1}^{k}1=k .
+\end{equation}
+\end{definition}
+
+\subsection{Scaled Random Walk}
+\begin{itemize}
+  \item Define the scaled random walk
+  \begin{equation}
+    W^{(n)}(t)=\frac{1}{\sqrt{n}}M_{nt},
+  \end{equation}
+  where $nt$ is an integer. If $nt$ is not an integer, $W^{(n)}(t)$ is defined by interpolating between the neighbouring integers.
+  \item Like the random walk, the scaled version has independent increments, and for $s<t$ (with $ns$ and $nt$ integers)
+  \begin{align}
+    &\E[W^{(n)}(t)-W^{(n)}(s)]=0,\qquad \mathrm{Var}[W^{(n)}(t)-W^{(n)}(s)]=t-s,\\
+    &\E[W^{(n)}(t)\mid\F_s]=W^{(n)}(s),\\
+    &[W^{(n)},W^{(n)}]_t=t .
+  \end{align}
+  \item What is the distribution of $W^{(n)}(t)$? By definition, the random walk is in essence a binomial distribution: the number of heads in $nt$ tosses is $B(nt,0.5)$. By the central limit theorem, as $n\to\infty$, $W^{(n)}(t)$ converges to a \key{normal distribution with mean $0$ and variance $t$}. This is how Brownian motion is constructed.
+\end{itemize}
+
+\section{Brownian Motion}
+\begin{definition}[Brownian motion]
+Let $(\Omega,\F,\Prob)$ be a probability space. For each $\omega\in\Omega$, suppose there is a continuous function $W(t)$, $t\ge0$, that depends on $\omega$ and satisfies $W(0)=0$. Then $W(t)$ is a Brownian motion if
+\begin{enumerate}
+  \item it has independent increments, which are normally distributed;
+  \item $\E[W(t_{i+1})-W(t_i)]=0$;
+  \item $\mathrm{Var}[W(t_{i+1})-W(t_i)]=t_{i+1}-t_i$.
+\end{enumerate}
+\end{definition}
+This definition follows the construction above. Brownian motion has other equivalent characterisations, which are omitted here.
+
+\begin{definition}[Filtration for Brownian motion]
+Let $W(t)$, $t\ge0$, be a Brownian motion on $(\Omega,\F,\Prob)$. A filtration for the Brownian motion is a family of $\sigma$-fields $\F_t$, $t\ge0$, such that
+\begin{enumerate}
+  \item $\F_s\subset\F_t$ for all $s<t$;
+  \item $W(t)$ is $\F_t$-measurable;
+  \item $W(u)-W(t)$ is independent of $\F_t$ for all $t<u$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}
+Brownian motion is a martingale.
+\end{theorem}
+The proof is similar to that for the random walk and is omitted. Three further properties of Brownian motion (see [1] for proofs):
+\begin{enumerate}
+  \item Brownian motion is nowhere differentiable with respect to time.
+  \item The quadratic variation of Brownian motion up to time $t$ is $t$.
+  \item Brownian motion is a Markov process.
+\end{enumerate}
+
+\section{Stochastic Integral}
+\begin{definition}[Stochastic integral]\label{def:int}
+Given a Brownian motion $W(t)$ on $(\Omega,\F,\Prob)$ with filtration $\F_t$, and an adapted (square-integrable) process $\Delta(t)$, we want to define the stochastic integral
+\begin{equation}
+  \int_0^T\Delta(t)\,dW(t) .
+\end{equation}
+\end{definition}
+\begin{itemize}
+  \item What makes this integral special is that Brownian motion cannot be differentiated with respect to time. We therefore cannot turn it into a familiar Riemann integral, as we usually do with a Lebesgue integral when computing an expectation. Instead, we first define the integral for simple integrands and then extend it to general ones.
+  \item Let $\Pi=\{t_0,t_1,\ldots,t_n\}$ be a partition of $[0,T]$, and suppose $\Delta(t)$ is constant on each subinterval $[t_j,t_{j+1})$. Such a $\Delta(t)$ is called a simple process. For $t_k\le t\le t_{k+1}$, define
+  \begin{equation}
+    \key{\int_0^t\Delta(u)\,dW(u)=\sum_{j=0}^{k-1}\Delta(t_j)[W(t_{j+1})-W(t_j)]+\Delta(t_k)[W(t)-W(t_k)]} .
+  \end{equation}
+  Taking $t=T$ gives the integral in Definition~\ref{def:int}.
+\end{itemize}
+
+\begin{theorem}\label{thm:mart}
+$\int_0^t\Delta(u)\,dW(u)$ is a martingale.
+\end{theorem}
+\begin{theorem}[It\^o isometry]\label{thm:iso}
+\begin{equation}
+  \E\left[\left(\int_0^t\Delta(u)\,dW(u)\right)^2\right]=\E\int_0^t\Delta^2(u)\,du .
+\end{equation}
+\end{theorem}
+\begin{theorem}\label{thm:qv}
+The quadratic variation of $I(t)=\int_0^t\Delta(u)\,dW(u)$ is
+\begin{equation}
+  [I,I](t)=\int_0^t\Delta^2(u)\,du .
+\end{equation}
+\end{theorem}
+For proofs, see Propositions 3.7 and 3.4 in [2].
+
+\begin{itemize}
+  \item Now drop the assumption that $\Delta(t)$ is simple. The integral of a general process is defined by approximating it with simple processes as the mesh $\|\Pi\|\to0$. The theorems above and the related properties carry over (see Propositions 4.2 and 4.4 in [2]).
+\end{itemize}
+
+\section{It\^o's Formula}
+\begin{itemize}
+  \item Again, Brownian motion is not differentiable and has non-zero quadratic variation. The differential of Brownian motion, or of a process that involves it, cannot be computed with the ordinary chain rule for smooth functions. The formula discovered by It\^o solves this problem.
+\end{itemize}
+\begin{definition}[It\^o process]\label{def:ito}
+Let $W(t)$ be a Brownian motion with filtration $\F_t$, and let $\Delta(t)$ and $\Theta(t)$ be adapted. An It\^o process $X(t)$ satisfies
+\begin{equation}
+  dX(t)=\Delta(t)\,dW(t)+\Theta(t)\,dt .
+\end{equation}
+\end{definition}
+\begin{itemize}
+  \item We state without proof that
+  \begin{equation}
+    [X,X](t)=\int_0^t\Delta^2(u)\,du .
+  \end{equation}
+  This is easy to understand. The quadratic variation of $X(t)$ comes from two parts. The first is given by Theorem~\ref{thm:qv}. The second part is a smooth function, so its quadratic variation is zero (the proof, which uses the mean value theorem, is omitted).
+  \item These rules are summarised in the It\^o table:
+  \begin{center}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{c|cc}
+    $\cdot$ & $dW(t)$ & $dt$\\ \hline
+    $dW(t)$ & $dt$ & $0$\\
+    $dt$ & $0$ & $0$
+  \end{tabular}
+  \end{center}
+\end{itemize}
+\begin{theorem}[It\^o's formula]
+If $X(t)$ is the It\^o process in Definition~\ref{def:ito} and $f(t,x)$ is sufficiently smooth, then
+\begin{equation}
+\begin{aligned}
+  \key{df(t,X(t))}&\key{{}=f_t(t,X(t))\,dt+f_x(t,X(t))\Delta(t)\,dW(t)}\\
+  &\key{\quad+f_x(t,X(t))\Theta(t)\,dt+\tfrac12f_{xx}(t,X(t))\Delta^2(t)\,dt} .
+\end{aligned}
+\end{equation}
+\end{theorem}
+The proof uses a Taylor expansion together with the properties of the stochastic integral, Brownian motion and quadratic variation; see [3].
+
+\section{Summary}
+This note covers the mathematics needed to price derivatives in the Black--Scholes model. We only discussed arithmetic Brownian motion, while the model assumes that the stock price follows a geometric Brownian motion, but it is easy to convert one into the other. Using the relation between the derivative price and the stock price, and applying It\^o's formula once more, we obtain a partial differential equation under a certain martingale measure. Its solution is the Black--Scholes pricing formula.
+
+\section{Reference}
+\begin{itemize}
+\raggedright
+\Urlmuskip=0mu plus 2mu
+  \item[$\blacksquare$] Original note (in Chinese):\\ \url{https://zhuanlan.zhihu.com/p/96729991}
+  \item[{[1]}] MIT 15.070J, Advanced Stochastic Processes, Lecture 8:\\ \url{https://ocw.mit.edu/courses/sloan-school-of-management/15-070j-advanced-stochastic-processes-fall-2013/lecture-notes/MIT15_070JF13_Lec8.pdf}
+  \item[{[2]}] Olson, University of Chicago VIGRE REU paper, 2008:\\ \url{https://www.math.uchicago.edu/~may/VIGRE/VIGRE2008/REUPapers/Olson.pdf}
+  \item[{[3]}] It\^o Formula, Economics 802 slides, University at Albany, Fall 2013:\\ \url{https://www.albany.edu/~bd445/Economics_802_Financial_Economics_Slides_Fall_2013/Ito_Formula.pdf}
+\end{itemize}
+\end{document}

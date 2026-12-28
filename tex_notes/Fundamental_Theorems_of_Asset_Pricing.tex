@@ -1,0 +1,134 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Ps}{\mathbb{P}^*}
+\newcommand{\Es}{\mathbb{E}^{*}}
+\newcommand{\key}[1]{{\color{red}#1}}
+
+\title{Fundamental Theorems\\ of Asset Pricing}
+\author{Ruming Liu}
+\date{February 2020\\ {\normalsize (English version: December 2026)}}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+The earlier notes considered a market with one stock driven by one Brownian motion. This note introduces a multi-dimensional market model and uses it to state the two fundamental theorems of asset pricing.
+
+\section{Multi-Dimensional Market Model}
+\begin{itemize}
+  \item Let there be a $d$-dimensional Brownian motion and $m$ stocks:
+  \begin{equation}
+    \begin{pmatrix}W_1(t)\\W_2(t)\\\vdots\\W_d(t)\end{pmatrix},\qquad
+    \begin{pmatrix}S_1(t)\\S_2(t)\\\vdots\\S_m(t)\end{pmatrix} .
+  \end{equation}
+  \item Every stock price is driven by the $d$-dimensional Brownian motion:
+  \begin{equation}\label{eq:dS}
+    dS_i(t)=\alpha_i(t)S_i(t)\,dt+S_i(t)\sum_{j=1}^{d}\sigma_{ij}(t)\,dW_j(t),\qquad i=1,\ldots,m,
+  \end{equation}
+  where $\alpha_i(t)$ and $\sigma_{ij}(t)$, $i=1,\ldots,m$, $j=1,\ldots,d$, are adapted processes.
+  \item Introduce the notation
+  \begin{equation}
+    \sigma_i(t)=\sqrt{\sum_{j=1}^{d}\sigma_{ij}^2(t)},\qquad
+    dB_i(t)=\sum_{j=1}^{d}\frac{\sigma_{ij}(t)}{\sigma_i(t)}\,dW_j(t) .
+  \end{equation}
+  Then $dB_i(t)\,dB_i(t)=dt$. By L\'evy's theorem $B_i(t)$ is also a Brownian motion, and \eqref{eq:dS} can be written as
+  \begin{equation}
+    dS_i(t)=\alpha_i(t)S_i(t)\,dt+\sigma_i(t)S_i(t)\,dB_i(t) .
+  \end{equation}
+  \item Let $B(t)=e^{rt}$ (without subscript) be the bank account. The discounted stock prices satisfy
+  \begin{equation}\label{eq:disc}
+    d\left(\frac{S_i(t)}{B(t)}\right)=\frac{S_i(t)}{B(t)}\left[(\alpha_i(t)-r)\,dt+\sum_{j=1}^{d}\sigma_{ij}(t)\,dW_j(t)\right],\quad i=1,\ldots,m .
+  \end{equation}
+\end{itemize}
+
+\section{Finding the Risk-Neutral Measure}
+\begin{itemize}
+  \item As in one dimension, we look for a risk-neutral measure under which the discounted prices of all stocks are martingales. We use the multi-dimensional Girsanov theorem; see [1].
+  \item We try to solve for $\Theta_j(t)$, $j=1,\ldots,d$, in
+  \begin{equation}\label{eq:theta}
+    \key{\alpha_i(t)-r=\sum_{j=1}^{d}\sigma_{ij}(t)\Theta_j(t),\qquad i=1,\ldots,m} .
+  \end{equation}
+  \item Then \eqref{eq:disc} becomes
+  \begin{equation}
+    d\left(\frac{S_i(t)}{B(t)}\right)=\frac{S_i(t)}{B(t)}\sum_{j=1}^{d}\sigma_{ij}(t)\left[\Theta_j(t)\,dt+dW_j(t)\right] .
+  \end{equation}
+  \item By Girsanov's theorem there is a measure $\Ps$ under which $dW_j^*(t)=\Theta_j(t)\,dt+dW_j(t)$ defines a $d$-dimensional Brownian motion, so
+  \begin{equation}\label{eq:rn}
+    d\left(\frac{S_i(t)}{B(t)}\right)=\frac{S_i(t)}{B(t)}\sum_{j=1}^{d}\sigma_{ij}(t)\,dW_j^*(t),\qquad i=1,\ldots,m .
+  \end{equation}
+  \item The discounted prices have no drift under $\Ps$, so they are martingales. Since also $\Prob\sim\Ps$, this measure is a risk-neutral measure.
+\end{itemize}
+
+\section{First Fundamental Theorem}
+\begin{theorem}[First fundamental theorem]
+If the equations \eqref{eq:theta} can be solved for $\Theta_j(t)$, $j=1,\ldots,d$, then a risk-neutral measure exists. \key{A market with a risk-neutral measure is arbitrage-free.}
+\end{theorem}
+\begin{lemma}
+If $\Ps$ is a risk-neutral measure, the discounted value of any (self-financing) portfolio is a martingale under $\Ps$.
+\end{lemma}
+\begin{itemize}
+  \item The proof of the lemma is intuitive. Under the risk-neutral measure the discounted stock prices are martingales, and so is discounted money in the bank. However we combine them, the discounted portfolio value is still a martingale.
+  \item Many of the earlier models assume that the market is arbitrage-free. The theorem can be used to check this assumption. Asset pricing is only possible when the market is arbitrage-free.
+\end{itemize}
+
+\section{Second Fundamental Theorem}
+\begin{definition}[Complete market]
+A market is complete if every security can be hedged.
+\end{definition}
+\begin{itemize}
+  \item Consider hedging a security with payoff $V(T)$ at expiry. By the earlier pricing method, its value at any time is the conditional expectation
+  \begin{equation}
+    V(t)=\E^{\Ps}_t\left[\frac{V(T)}{B(T-t)}\right] .
+  \end{equation}
+  The discounted value of $V(t)$ is a martingale.
+  \item The multi-dimensional martingale representation theorem (see [2]) expresses any such martingale in terms of Brownian motions. It gives
+  \begin{equation}
+    d\left(\frac{V(t)}{B(t)}\right)=\sum_{j=1}^{d}\Gamma_j^*(t)\,dW_j^*(t) .
+  \end{equation}
+  \item Now build the hedging portfolio
+  \begin{equation}
+    X(t)=\lambda_tB(t)+h_t^1S_1(t)+\cdots+h_t^mS_m(t) .
+  \end{equation}
+  By \eqref{eq:rn},
+  \begin{equation}
+    d\left(\frac{X(t)}{B(t)}\right)=\sum_{j=1}^{d}\sum_{i=1}^{m}h_t^i\frac{S_i(t)}{B(t)}\sigma_{ij}(t)\,dW_j^*(t) .
+  \end{equation}
+  \item For the hedge to work, the two must be equal, so we need to solve
+  \begin{equation}
+    \key{\Gamma_j^*(t)B(t)=\sum_{i=1}^{m}h_t^iS_i(t)\sigma_{ij}(t),\qquad j=1,\ldots,d} .
+  \end{equation}
+  Once we have $h_t=[h_t^1,\ldots,h_t^m]$, we put the remaining money in the bank, and the security is fully hedged.
+\end{itemize}
+We state the second theorem without proof.
+\begin{theorem}[Second fundamental theorem]
+\key{If the risk-neutral measure is unique, the market is complete.}
+\end{theorem}
+
+\section{Remarks}
+\begin{itemize}
+  \item Is it true that no security can be hedged in an incomplete market? No. If the price of a security depends on the choice of $\Theta$, it cannot be hedged. If its price does not depend on $\Theta$, it can.
+  \item Completeness here is defined with respect to $\F^W$, the filtration generated by all the Brownian motions, and not the filtration generated by the stock prices.
+\end{itemize}
+
+\section{Reference}
+\begin{itemize}
+  \item[$\blacksquare$] Original note (in Chinese):\\ \url{https://zhuanlan.zhihu.com/p/106374643}
+  \item[{[1]}] Lalley, Lecture 10, University of Chicago (Girsanov's theorem):\\ \url{http://galton.uchicago.edu/~lalley/Courses/390/Lecture10.pdf}
+  \item[{[2]}] Shreve, lecture notes, Chapter 18 (martingale representation theorem):\\ \url{http://janroman.dhis.org/finance/Books%20Notes%20Thesises%20etc/Shrive%20Finance/chap18.pdf}
+\end{itemize}
+\end{document}

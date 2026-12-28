@@ -1,0 +1,93 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Et}{\widetilde{\mathbb{E}}}
+\newcommand{\pt}{\tilde{p}}
+\newcommand{\qt}{\tilde{q}}
+\newcommand{\key}[1]{{\color{red}#1}}
+
+\title{Martingale, Conditional Expectation\\ and Binomial Tree}
+\author{Ruming Liu}
+\date{September 2019\\ {\normalsize (English version: December 2026)}}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+The previous note, \emph{Filtration, Martingale and Conditional Expectation}, defined martingales. This note shows that in the binomial model, under the risk-neutral measure, the discounted stock price, the discounted value of the hedging portfolio and the discounted option price are all martingales.
+
+\section{Setup}
+\begin{itemize}
+  \item At each step the stock price moves from $S_t$ to $uS_t$ or $dS_t$, and $r$ is the risk-free rate per period. The risk-neutral probabilities are
+  \begin{equation}
+    \pt=\frac{1+r-d}{u-d},\qquad \qt=\frac{u-(1+r)}{u-d} .
+  \end{equation}
+  \item They satisfy $\pt+\qt=1$ and
+  \begin{equation}\label{eq:rn}
+    \pt u+\qt d=1+r .
+  \end{equation}
+  \item $\Et$ denotes the expectation under the risk-neutral measure.
+\end{itemize}
+
+\section{The Discounted Stock Price}
+The price $S_t$ depends only on the path of the tree up to time $t$ (for example up, down, down, or up, up, up). So $S_t$ is $\F_t$-measurable for all $t$, and $S$ is an adapted process. The same holds for its discounted value. We now check whether it is a martingale.
+
+Under the risk-neutral measure, the stock price discounted at the risk-free rate $r$ is a martingale:
+\begin{equation}\label{eq:stock}
+\begin{aligned}
+  \Et\left[\frac{S_{t+1}}{(1+r)^{t+1}}\,\middle|\,\F_t\right]
+  &=\frac{1}{(1+r)^t}\cdot\frac{1}{1+r}\left[\pt uS_t+\qt dS_t\right]\\
+  &=\frac{S_t}{(1+r)^t}\cdot\frac{\pt u+\qt d}{1+r}\\
+  &=\key{\frac{S_t}{(1+r)^t}} ,
+\end{aligned}
+\end{equation}
+where the last step uses \eqref{eq:rn}.
+
+\section{The Discounted Hedging Portfolio}
+\begin{itemize}
+  \item Let $X_t$ be the value of the hedging portfolio at time $t$. It holds $\Delta_t$ shares of the stock and puts the remaining $X_t-\Delta_tS_t$ in the risk-free asset, so
+  \begin{equation}
+    X_{t+1}=\Delta_tS_{t+1}+(1+r)(X_t-\Delta_tS_t) .
+  \end{equation}
+  \item The hedge ratio $\Delta_t$ clearly depends only on information up to time $t$: a hedge that used future information would be meaningless. The value $X_{t+1}$ then depends only on information up to time $t+1$. So $X_t$ is $\F_t$-measurable, and $X$ and its discounted value are adapted processes.
+  \item Under the risk-neutral measure, the discounted value of this portfolio is also a martingale. Since $\Delta_t$, $X_t$ and $S_t$ are $\F_t$-measurable,
+  \begin{equation}
+  \begin{aligned}
+    \Et\left[\frac{X_{t+1}}{(1+r)^{t+1}}\,\middle|\,\F_t\right]
+    &=\Et\left[\frac{\Delta_tS_{t+1}}{(1+r)^{t+1}}+\frac{X_t-\Delta_tS_t}{(1+r)^t}\,\middle|\,\F_t\right]\\
+    &=\Et\left[\frac{\Delta_tS_{t+1}}{(1+r)^{t+1}}\,\middle|\,\F_t\right]+\Et\left[\frac{X_t-\Delta_tS_t}{(1+r)^t}\,\middle|\,\F_t\right]\\
+    &=\Delta_t\,\Et\left[\frac{S_{t+1}}{(1+r)^{t+1}}\,\middle|\,\F_t\right]+\frac{X_t-\Delta_tS_t}{(1+r)^t}\\
+    &=\Delta_t\frac{S_t}{(1+r)^t}+\frac{X_t-\Delta_tS_t}{(1+r)^t}\\
+    &=\key{\frac{X_t}{(1+r)^t}} ,
+  \end{aligned}
+  \end{equation}
+  where the fourth line uses \eqref{eq:stock}.
+\end{itemize}
+
+\section{The Discounted Option Price}
+Recall that the hedging portfolio is a perfect replication of the European option. The two processes are therefore equivalent, and the discounted option price is also a martingale.
+
+\section{Summary}
+\begin{itemize}
+  \item \key{Under the risk-neutral measure, the discounted stock price, the discounted hedging portfolio and the discounted option price are all martingales.}
+  \item All the proofs above are for European options, which cannot be exercised early. The next note looks at how American options behave in the binomial model.
+\end{itemize}
+
+\section{Reference}
+\begin{itemize}
+  \item[$\blacksquare$] Original note (in Chinese):\\ \url{https://zhuanlan.zhihu.com/p/83833362}
+\end{itemize}
+\end{document}

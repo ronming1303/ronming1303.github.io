@@ -1,0 +1,177 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Ps}{\mathbb{P}^*}
+\newcommand{\Es}{\mathbb{E}^{*}}
+\newcommand{\key}[1]{{\color{red}#1}}
+
+\title{Risk Neutral and PDE Method\\ of Black-Scholes Model}
+\author{Ruming Liu}
+\date{December 2019\\ {\normalsize (English version: December 2026)}}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+This note derives the Black--Scholes formula using Brownian motion and It\^o's formula, which were introduced in the previous note, \emph{From Brownian Motion to Stochastic Integral}. Two methods are covered: the PDE method and the risk-neutral measure.
+
+\section{Hedging the Option with a Portfolio}
+The core idea of the PDE method is similar to the binomial model in discrete time. We build a portfolio that fully hedges the risk of the option at expiry, and then price the option by the value of the portfolio.
+
+\begin{definition}[Generalised geometric Brownian motion]
+Let $W(t)$, $t\ge0$, be a Brownian motion with filtration $\F_t$, and let $\alpha(t)$ and $\sigma(t)$ be adapted processes. Define the It\^o process $X(t)$, with $X(0)=0$, by
+\begin{equation}
+  dX(t)=\sigma(t)\,dW(t)+\left(\alpha(t)-\tfrac12\sigma^2(t)\right)dt .
+\end{equation}
+\end{definition}
+\begin{itemize}
+  \item It follows that $dX(t)\,dX(t)=\sigma^2(t)\,dW(t)\,dW(t)=\sigma^2(t)\,dt$.
+  \item Suppose the price of an asset is
+  \begin{equation}
+    S(t)=S(0)e^{X(t)}=S(0)\exp\left\{\int_0^t\sigma(s)\,dW(s)+\int_0^t\!\left(\alpha(s)-\tfrac12\sigma^2(s)\right)ds\right\}.
+  \end{equation}
+  By It\^o's formula, its differential form is
+  \begin{equation}
+    dS(t)=\alpha(t)S(t)\,dt+\sigma(t)S(t)\,dW(t) .
+  \end{equation}
+  \item Since $S(t)$ is an exponential, it is always positive. It is continuous, has no jumps, and is driven by a single Brownian motion. In particular, if $\alpha$ and $\sigma$ are constants, we obtain the usual geometric Brownian motion, whose distribution is log-normal.
+\end{itemize}
+
+\subsection{The Portfolio}
+\begin{itemize}
+  \item The portfolio has two parts: one invested in the money market at the risk-free rate $r$, and one invested in the stock, whose price follows a geometric Brownian motion. From here on, $X(t)$ denotes the value of the portfolio.
+  \item At time $t$ the investor holds $\Delta(t)$ shares, where $\Delta(t)$ is adapted to $\F_t$. The remainder, $X(t)-\Delta(t)S(t)$, is invested in the money market. Then
+  \begin{equation}
+  \begin{aligned}
+    dX(t)&=\Delta(t)\,dS(t)+r\left(X(t)-\Delta(t)S(t)\right)dt\\
+    &=rX(t)\,dt+\Delta(t)(\alpha-r)S(t)\,dt+\Delta(t)\sigma S(t)\,dW(t) .
+  \end{aligned}
+  \end{equation}
+  \item The three terms can be understood as
+  \begin{enumerate}
+    \item[(1)] an average underlying return $r$ on the portfolio;
+    \item[(2)] a risk premium $\alpha-r$ for investing in the stock;
+    \item[(3)] a volatility term proportional to the size of the stock position.
+  \end{enumerate}
+  \item Now consider the discounted stock price $e^{-rt}S(t)$ and the discounted portfolio value $e^{-rt}X(t)$. By It\^o's formula,
+  \begin{align}
+    d(e^{-rt}S(t))&=(\alpha-r)e^{-rt}S(t)\,dt+\sigma e^{-rt}S(t)\,dW(t),\label{eq:dS}\\
+    d(e^{-rt}X(t))&=\Delta(t)\left[(\alpha-r)e^{-rt}S(t)\,dt+\sigma e^{-rt}S(t)\,dW(t)\right]\notag\\
+    &=\Delta(t)\,d(e^{-rt}S(t)).\label{eq:dX}
+  \end{align}
+  Changes in the discounted portfolio value come entirely from changes in the discounted stock price.
+\end{itemize}
+
+\section{The PDE for the Option Value}
+\begin{itemize}
+  \item Let the option value be $c(t,S(t))$. By It\^o's formula,
+  \begin{equation}
+  \begin{aligned}
+    dc(t,S(t))&=\left[c_t+\alpha S(t)c_x+\tfrac12\sigma^2S^2(t)c_{xx}\right]dt+\sigma S(t)c_x\,dW(t),\\
+    d(e^{-rt}c(t,S(t)))&=e^{-rt}\left[-rc+c_t+\alpha S(t)c_x+\tfrac12\sigma^2S^2(t)c_{xx}\right]dt\\
+    &\quad+e^{-rt}\sigma S(t)c_x\,dW(t),
+  \end{aligned}
+  \end{equation}
+  where $c$ and its derivatives are evaluated at $(t,S(t))$.
+  \item By the hedging principle, a fully hedged option must satisfy
+  \begin{equation}
+    d(e^{-rt}X(t))=d(e^{-rt}c(t,S(t))),\qquad\forall\,t\in[0,T) .
+  \end{equation}
+  \item Matching the $dt$ and $dW(t)$ coefficients on both sides gives
+  \begin{equation}
+  \left\{
+  \begin{aligned}
+    &e^{-rt}\left[-rc+c_t+\alpha S(t)c_x+\tfrac12\sigma^2S^2(t)c_{xx}\right]=\Delta(t)(\alpha-r)e^{-rt}S(t),\\
+    &e^{-rt}\sigma S(t)c_x=\Delta(t)\sigma e^{-rt}S(t) .
+  \end{aligned}
+  \right.
+  \end{equation}
+  \item The second equation gives
+  \begin{equation}
+    \key{\Delta(t)=c_x(t,S(t))} .
+  \end{equation}
+  Hedging with the first derivative of the option value in this way is called \emph{delta hedging}.
+  \item Substituting into the first equation gives the Black--Scholes PDE:
+  \begin{equation}\label{eq:pde}
+    \key{rc(t,S(t))=c_t(t,S(t))+rS(t)c_x(t,S(t))+\tfrac12\sigma^2S^2(t)c_{xx}(t,S(t))} .
+  \end{equation}
+  \item Together with the terminal condition of a European call, $c(T,x)=(x-K)^+$, the PDE can be solved. This is the first way to value the option: the PDE method.
+\end{itemize}
+
+\section{From the PDE to a Conditional Expectation}
+\begin{itemize}
+  \item Solving the PDE is intuitive and effective. In essence it is no different from the discrete CRR (binomial) model, where we build a hedging portfolio and price the option by its value. The stock price in the discrete model simply does not involve Brownian motion and is less complicated. With many steps, the binomial tree in fact approximates the PDE method.
+  \item Can we keep the idea of replicating the option with a perfect hedge, but imitate the change of measure in the binomial model and turn the problem into a conditional expectation under a risk-neutral measure? (For risk-neutral probabilities and the related martingales in the binomial model, see the earlier notes in the references.)
+  \item One point should be stressed again: risk-neutral valuation is only a mathematical technique. The underlying principle is still replication of the option by a perfect hedge.
+\end{itemize}
+
+\section{Change of Measure: Girsanov's Theorem}
+\begin{theorem}[Girsanov]
+Let $\{\theta_t\}$ be an adapted process satisfying Novikov's condition, and let
+\begin{equation}
+  Z(t)=\exp\left\{\int_0^t\theta_s\,dW(s)-\frac12\int_0^t\theta_s^2\,ds\right\} .
+\end{equation}
+For each $T>0$, the formula $Q(F)=\E_P(Z(T)1_F)$ defines a new probability measure on $(\Omega,\F)$. Under $Q$, the process
+\begin{equation}
+  \widetilde{W}(t)=W(t)-\int_0^t\theta_s\,ds,\qquad 0\le t\le T,
+\end{equation}
+is a standard Wiener process.
+\end{theorem}
+For the theorem and its proof, see [1], which also covers Brownian motion, martingales, stochastic integrals, conditional expectation, L\'evy's theorem and changes of measure.
+\begin{itemize}
+  \item Put simply, Girsanov's theorem is an important tool for changing measure. If $W(t)$ is a Brownian motion under $\Prob$, we can find a new measure $\Ps$ under which $W^*(t):=W(t)-\int_0^t\Theta(u)\,du$ is a Brownian motion.
+  \item From \eqref{eq:dS},
+  \begin{equation}
+    d(e^{-rt}S(t))=e^{-rt}S(t)\,\sigma\left[dW(t)+\frac{\alpha-r}{\sigma}\,dt\right] .
+  \end{equation}
+  \item Let
+  \begin{equation}
+    \key{\Theta(t)=-\frac{\alpha-r}{\sigma},\qquad dW^*(t)=dW(t)+\frac{\alpha-r}{\sigma}\,dt} .
+  \end{equation}
+  By Girsanov's theorem there is a measure $\Ps\sim\Prob$ under which $W^*(t)$ is a Brownian motion.
+  \item Then $d(e^{-rt}S(t))=e^{-rt}S(t)\,\sigma\,dW^*(t)$ has no drift term, so the discounted stock price is a $\Ps$-martingale. Similarly, by \eqref{eq:dX}, $d(e^{-rt}X(t))=\Delta(t)e^{-rt}S(t)\,\sigma\,dW^*(t)$, so the discounted portfolio value is also a $\Ps$-martingale.
+  \item Comparing with the definition in discrete time, we see that $\Ps$ is exactly the risk-neutral measure we need.
+\end{itemize}
+
+\section{The Black--Scholes Formula}
+\begin{itemize}
+  \item What remains is to compute a conditional expectation in continuous time:
+  \begin{equation}
+    \key{c(t,S(t))=e^{-r(T-t)}\,\E^{\Ps}\left[c(T,S(T))\mid\F_t\right]} .
+  \end{equation}
+  \item For a simple European call, this gives the Black--Scholes formula. The arbitrage price of the call at time $t\le T$ is
+  \begin{equation}
+    C_t(S_t)=S_tN\big(d_+(S_t,T-t)\big)-Ke^{-r(T-t)}N\big(d_-(S_t,T-t)\big),
+  \end{equation}
+  where
+  \begin{equation}
+    d_\pm(S_t,T-t)=\frac{\ln\frac{S_t}{K}+\left(r\pm\frac12\sigma^2\right)(T-t)}{\sigma\sqrt{T-t}}
+  \end{equation}
+  and $N$ is the standard normal cumulative distribution function. The proof uses the fact that $W^*(t)$ is still normally distributed after the change of measure; see Theorem 8.1 in [2].
+\end{itemize}
+
+\section{Do the Two Methods Agree?}
+Could the two methods give contradictory results? They are in fact consistent, as stated by the Feynman--Kac theorem: the conditional expectation under the new measure is a solution of the PDE \eqref{eq:pde} constructed earlier.
+
+\section{Reference}
+\begin{itemize}
+  \item[$\blacksquare$] Original note (in Chinese):\\ \url{https://zhuanlan.zhihu.com/p/96875039}
+  \item[$\blacksquare$] Risk-neutral probability and martingales in the binomial model (in Chinese):\\ \url{https://zhuanlan.zhihu.com/p/81228344}\\ \url{https://zhuanlan.zhihu.com/p/83833362}
+  \item[{[1]}] Lalley, Lecture 10, University of Chicago:\\ \url{http://galton.uchicago.edu/~lalley/Courses/390/Lecture10.pdf}
+  \item[{[2]}] The Black--Scholes Model, MATH3075 slides, University of Sydney:\\ \url{http://www.maths.usyd.edu.au/u/UG/SM/MATH3075/r/Slides_8_Black_Scholes_Model.pdf}
+\end{itemize}
+\end{document}

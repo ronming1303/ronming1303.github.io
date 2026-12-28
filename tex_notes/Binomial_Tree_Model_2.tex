@@ -1,0 +1,101 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Et}{\widetilde{\mathbb{E}}}
+\newcommand{\pt}{\tilde{p}}
+\newcommand{\qt}{\tilde{q}}
+\newcommand{\key}[1]{{\color{red}#1}}
+
+\title{Binomial Tree Model [2]:\\ Multi-Step Trees}
+\author{Ruming Liu}
+\date{September 2019\\ {\normalsize (English version: December 2026)}}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+The previous note, \emph{Binomial Tree Model [1]}, covered the one-step binomial model for European options. This note extends it to multi-step trees. The basic assumptions are the same as in the one-step model.
+
+\section{The Two-Step Tree}
+\begin{itemize}
+  \item Take a two-step tree as an example. Each step has length $t$.
+  \begin{center}
+  \begin{tikzpicture}[every node/.style={draw,rounded corners=2pt,align=center,minimum width=2cm,minimum height=1.1cm}]
+    \node (s) at (0,0) {$S_0$\\ $f$};
+    \node (u) at (4,1.1) {$uS_0$\\ $f_u$};
+    \node (d) at (4,-1.1) {$dS_0$\\ $f_d$};
+    \node (uu) at (8,2.2) {$uuS_0$\\ $f_{uu}$};
+    \node (ud) at (8,0) {$udS_0$\\ $f_{ud}$};
+    \node (dd) at (8,-2.2) {$ddS_0$\\ $f_{dd}$};
+    \draw (s.east)--(u.west) (s.east)--(d.west) (u.east)--(uu.west) (u.east)--(ud.west) (d.east)--(ud.west) (d.east)--(dd.west);
+  \end{tikzpicture}
+  \end{center}
+  \item The core of the method is still to build a risk-free portfolio. At step $0$, sell one option and buy $\Delta_0$ shares of the stock, choosing $\Delta_0$ so that the portfolio has the same value at step $1$ whether the stock price is $uS_0$ or $dS_0$.
+  \item At step $1$ the stock price is either $uS_0$ or $dS_0$. Although the portfolio has the same value in both cases, we must rebalance it, that is, adjust $\Delta$, according to the current stock price:
+  \begin{itemize}
+    \item If the stock price is $uS_0$, we find $\Delta_u$ such that the value of the portfolio at step $2$ is fixed.
+    \item If the stock price is $dS_0$, we find $\Delta_d$ such that the value of the portfolio at step $2$ is fixed.
+  \end{itemize}
+\end{itemize}
+
+\section{Pricing with Risk-Neutral Probabilities}
+\begin{itemize}
+  \item The risk-neutral probabilities introduced in the previous note simplify the calculation:
+  \begin{equation}
+    p=\frac{e^{rt}-d}{u-d},\qquad q=1-p .
+  \end{equation}
+  \item The stock moves by the same factors $u$ or $d$ at every step, and all steps have the same length. Only under these conditions is the risk-neutral probability the same at every step.
+  \item Discounting the expected option value at each node, we obtain
+  \begin{align}
+    f_u&=e^{-rt}\left[pf_{uu}+(1-p)f_{ud}\right],\\
+    f_d&=e^{-rt}\left[pf_{ud}+(1-p)f_{dd}\right],\\
+    f&=e^{-rt}\left[pf_u+(1-p)f_d\right].
+  \end{align}
+  \item Substituting the first two equations into the third,
+  \begin{equation}
+    \key{f=e^{-2rt}\left[p^2f_{uu}+2p(1-p)f_{ud}+(1-p)^2f_{dd}\right]} .
+  \end{equation}
+\end{itemize}
+
+\section{Self-Financing}
+\begin{itemize}
+  \item At every step we need to build a new risk-free portfolio. An important question is whether we can do this just by changing the composition of the portfolio, without putting in extra money or taking money out.
+  \item Look at the problem from another angle. The one-step formula for the option value is
+  \begin{equation}
+    f=S_0\Delta\left(1-ue^{-rt}\right)+f_ue^{-rt},
+  \end{equation}
+  which can be rearranged as
+  \begin{equation}
+    \key{f=S_0\Delta+e^{-rt}\left(f_u-uS_0\Delta\right)} .
+  \end{equation}
+  \item Building the risk-free portfolio is therefore equivalent to splitting the premium received from selling the option into two investments: $\Delta$ shares of the stock, and the remaining amount (the second term) in the risk-free bond at rate $r$. A negative amount means borrowing at rate $r$.
+  \item This is the idea of hedging. We receive a premium from selling the option and use it to build a portfolio. However the stock price moves, the portfolio is worth the same as the option, so the risk is hedged.
+  \item The self-financing question is now easy to answer. In each period we adjust the hedge ratio, the number of shares changes, and the difference goes into or comes out of the risk-free bond. The value of the portfolio satisfies
+  \begin{equation}
+    \key{V_{t-}=V_{t+}} ,
+  \end{equation}
+  that is, it is the same just before and just after rebalancing at time $t$.
+  \item This further justifies the risk-neutral valuation and the hedging strategy. Throughout the tree we only need to adjust the weights of the stock and the bond dynamically (\emph{dynamic hedging}). No outside money has to be added or withdrawn.
+\end{itemize}
+
+\section{Summary}
+The principle of risk-neutral valuation continues to hold when more steps are added to the tree. The price of an option always equals its expected payoff in the risk-neutral world, discounted at the risk-free rate. The hedging strategy behind this price is self-financing.
+
+\section{Reference}
+\begin{itemize}
+  \item[$\blacksquare$] Original note (in Chinese):\\ \url{https://zhuanlan.zhihu.com/p/81267253}
+\end{itemize}
+\end{document}

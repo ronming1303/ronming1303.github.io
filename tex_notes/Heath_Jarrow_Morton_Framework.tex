@@ -1,0 +1,115 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Ps}{\mathbb{P}^*}
+\newcommand{\Es}{\mathbb{E}^{*}}
+\newcommand{\key}[1]{{\color{red}#1}}
+
+\title{Heath-Jarrow-Morton\\ Framework}
+\author{Ruming Liu}
+\date{March 2020\\ {\normalsize (English version: December 2026)}}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+\begin{itemize}
+  \item The previous note, \emph{Interest Rates Term Structure}, discussed the relation between the bond price $p(t,T)$ and the short rate $r_t$. This note discusses the relation between $p(t,T)$ and the instantaneous forward rate $f(t,T)$.
+  \item We start with the conclusion. The earlier note showed that $p(t,T)$ and $r_t$ are not in one-to-one correspondence. However, $p(t,T)$ and $f(t,T)$ are. By definition,
+  \begin{equation}
+    f(t,T)=-\partial_T\ln p(t,T) .
+  \end{equation}
+  Integrating both sides gives $\int_t^Tf(t,s)\,ds=-\ln p(t,T)$, and hence
+  \begin{equation}
+    \key{p(t,T)=e^{-\int_t^Tf(t,s)\,ds}} .
+  \end{equation}
+\end{itemize}
+
+\section{Dynamics of the Forward Rate}
+\begin{itemize}
+  \item In the HJM model we start from $f(t,T)$ and derive the bond price. As before, assume that for all $T$
+  \begin{equation}
+    df(t,T)=\alpha(t,T)\,dt+\sigma(t,T)\,dW_t,\qquad\forall\,T\ge t .
+  \end{equation}
+  Here $\alpha(t,T)$ and $\sigma(t,T)$ are $\F_t$-measurable, and $f(0,T)$ is known today.
+  \item Let $\hat{p}(t,T)$ be the discounted bond price. By It\^o's formula,
+  \begin{multline}
+    d\hat{p}(t,T)=-\hat{p}(t,T)\int_t^T\sigma(t,s)\,ds\\
+    \times\left[dW_t+\frac{\int_t^T\alpha(t,s)\,ds-\frac12\left(\int_t^T\sigma(t,s)\,ds\right)^2}{\int_t^T\sigma(t,s)\,ds}\,dt\right] .
+  \end{multline}
+\end{itemize}
+
+\section{No-Arbitrage Condition}
+\begin{itemize}
+  \item To apply Girsanov's theorem, let
+  \begin{equation}
+    \theta(t,T)=-\frac{\int_t^T\alpha(t,s)\,ds-\frac12\left(\int_t^T\sigma(t,s)\,ds\right)^2}{\int_t^T\sigma(t,s)\,ds} .
+  \end{equation}
+  \item When is the market arbitrage-free? The answer is: when $\theta$ does not depend on $T$. Then, at time $t$, the discounted prices of all bonds (of any maturity $T$) are martingales under the single measure constructed from $\theta(t)$. This is very important. It means that
+  \begin{equation}
+    \key{\Ps\text{ exists}\;\Leftrightarrow\;\theta(t,T)=\theta(t)} .
+  \end{equation}
+  \item Equivalently,
+  \begin{equation}
+    \int_t^T\alpha(t,s)\,ds=\frac12\left(\int_t^T\sigma(t,s)\,ds\right)^2-\theta(t)\int_t^T\sigma(t,s)\,ds,\qquad\forall\,T\ge t .
+  \end{equation}
+  \item Differentiating both sides with respect to $T$ gives the HJM drift condition
+  \begin{equation}
+    \key{\alpha(t,T)=\sigma(t,T)\left[\int_t^T\sigma(t,s)\,ds-\theta(t)\right]} .
+  \end{equation}
+  \item So $\alpha(t,T)$ cannot be chosen arbitrarily. It depends on the chosen $\theta(t)$ and on $\sigma(t,s)$. With $dW_t^\theta=dW_t-\theta(t)\,dt$, the original dynamics can be rewritten as
+  \begin{equation}\label{eq:hjm}
+    \key{df(t,T)=\sigma(t,T)\int_t^T\sigma(t,s)\,ds\,dt+\sigma(t,T)\,dW_t^\theta} .
+  \end{equation}
+  This is the arbitrage-free HJM model. It also matches the earlier statement that $p(t,T)$ and $f(t,T)$ are in one-to-one correspondence.
+\end{itemize}
+
+\section{Example: Constant Volatility}
+\begin{itemize}
+  \item As a special case, let $\sigma(t,T)\equiv\sigma$. Then \eqref{eq:hjm} becomes
+  \begin{equation}
+    df(t,T)=\sigma^2(T-t)\,dt+\sigma\,dW_t^\theta .
+  \end{equation}
+  \item Integrating,
+  \begin{equation}
+  \begin{aligned}
+    f(t,T)&=f(0,T)+\int_0^t\sigma^2(T-s)\,ds+\int_0^t\sigma\,dW_s^\theta\\
+    &=f(0,T)+\frac{\sigma^2}{2}\left[T^2-(T-t)^2\right]+\sigma W_t^\theta .
+  \end{aligned}
+  \end{equation}
+  \item The short rate is therefore
+  \begin{equation}
+    r_t=f(t,t)=f(0,t)+\frac{\sigma^2}{2}t^2+\sigma W_t^\theta ,
+  \end{equation}
+  \begin{equation}
+    \key{dr_t=\left[\partial_tf(0,t)+\sigma^2t\right]dt+\sigma\,dW_t^\theta} .
+  \end{equation}
+  This is exactly the Ho--Lee model mentioned in the discussion of affine term structures.
+\end{itemize}
+
+\section{Summary}
+We return to the relation among $p(t,T)$, $f(t,T)$ and $r_t$:
+\begin{equation}
+  \key{p(t,T)\;\Leftrightarrow\;f(t,T)\;\Rightarrow\;r_t} .
+\end{equation}
+
+\section{Reference}
+\begin{itemize}
+  \item[$\blacksquare$] Original note (in Chinese):\\ \url{https://zhuanlan.zhihu.com/p/112844939}
+  \item[$\blacksquare$] Interest Rates Term Structure:\\ \url{https://zhuanlan.zhihu.com/p/110055526}
+\end{itemize}
+\end{document}

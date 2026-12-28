@@ -1,0 +1,147 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Et}{\widetilde{\mathbb{E}}}
+\newcommand{\pt}{\tilde{p}}
+\newcommand{\qt}{\tilde{q}}
+\newcommand{\key}[1]{{\color{red}#1}}
+
+\title{Binomial Tree Model [1]:\\ One-Step Tree and Risk-Neutral Probability}
+\author{Ruming Liu}
+\date{September 2019\\ {\normalsize (English version: December 2026)}}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+A common way to value an option is to build a binomial tree. The basic assumptions are:
+\begin{itemize}
+  \item Shares are infinitely divisible.
+  \item The lending rate and the borrowing rate are the same.
+  \item There is no bid-ask spread when trading the stock.
+  \item The stock price can take only two possible values at the next step.
+  \item There are no arbitrage opportunities.
+\end{itemize}
+
+\section{A Numerical Example}
+\begin{itemize}
+  \item Consider a simple European call option on a one-step tree. The stock price today is $20$, and in three months it will be either $22$ or $18$. The strike price is $21$ and the option expires in three months. The option is worth $1$ if the stock price is $22$; it is not exercised and is worth $0$ if the stock price is $18$.
+  \begin{center}
+  \begin{tikzpicture}[>=stealth]
+    \fill (0,0) circle (2pt) node[left,align=right] {$S_0=20$\\ $f=\,?$};
+    \fill (4,1.1) circle (2pt) node[right,align=left] {$S_T=22$\\ $f_u=1$};
+    \fill (4,-1.1) circle (2pt) node[right,align=left] {$S_T=18$\\ $f_d=0$};
+    \draw[->] (0,0) -- (3.9,1.07);
+    \draw[->] (0,0) -- (3.9,-1.07);
+  \end{tikzpicture}
+  \end{center}
+  \item Consider a portfolio that is long $\Delta$ shares of the stock and short one call option on it.
+  \begin{itemize}
+    \item If the stock price rises from $20$ to $22$, the shares are worth $22\Delta$ and the option is worth $1$, so the portfolio is worth $22\Delta-1$.
+    \item If the stock price falls from $20$ to $18$, the shares are worth $18\Delta$ and the option is worth $0$, so the portfolio is worth $18\Delta$.
+  \end{itemize}
+  \item We can choose $\Delta$ so that the two values are equal:
+  \begin{equation}
+    22\Delta-1=18\Delta \;\Rightarrow\; \Delta=0.25 .
+  \end{equation}
+  \item The portfolio is then worth $4.5$ in three months whether the stock price is $22$ or $18$, so it is risk-free. Since there is no arbitrage, it must earn the risk-free rate, assumed here to be $12\%$ per year. Its value today is the present value of $4.5$:
+  \begin{equation}
+    4.5\,e^{-0.12\times 3/12}=4.367 .
+  \end{equation}
+  \item Let $f$ be the option price today. The portfolio is worth $20\times 0.25-f=5-f$ today, so
+  \begin{equation}
+    5-f=4.367 \;\Rightarrow\; \key{f=0.633} .
+  \end{equation}
+  In the absence of arbitrage, the current value of the option must be $0.633$.
+\end{itemize}
+
+\section{The General One-Step Model}
+\begin{itemize}
+  \item Consider a stock with price $S_0$ and an option on it with current price $f$. The option expires at time $T$, when the stock price moves to either $S_0u$ or $S_0d$ (with $u>d$). The corresponding option values are $f_u$ and $f_d$.
+  \begin{center}
+  \begin{tikzpicture}[>=stealth]
+    \fill (0,0) circle (2pt) node[left,align=right] {$S_0$\\ $f$};
+    \fill (4,1.1) circle (2pt) node[right,align=left] {$S_0u$\\ $f_u$};
+    \fill (4,-1.1) circle (2pt) node[right,align=left] {$S_0d$\\ $f_d$};
+    \draw[->] (0,0) -- (3.9,1.07);
+    \draw[->] (0,0) -- (3.9,-1.07);
+  \end{tikzpicture}
+  \end{center}
+  \item As in the example, we build a risk-free portfolio whose value at time $T$ is the same in both states:
+  \begin{equation}
+    S_0u\Delta-f_u=S_0d\Delta-f_d
+    \;\Rightarrow\;
+    \Delta=\frac{f_u-f_d}{S_0u-S_0d} .
+  \end{equation}
+  \item Discounting at the risk-free rate $r$, its present value is $(S_0u\Delta-f_u)e^{-rT}$, while setting up the portfolio costs $S_0\Delta-f$. Equating the two gives
+  \begin{equation}\label{eq:f1}
+    f=S_0\Delta\left(1-ue^{-rT}\right)+f_ue^{-rT} .
+  \end{equation}
+  \item Substituting $\Delta$ and simplifying,
+  \begin{equation}\label{eq:f2}
+    \key{f=e^{-rT}\left[pf_u+qf_d\right]},
+    \qquad
+    p=\frac{e^{rT}-d}{u-d},
+    \qquad
+    q=\frac{u-e^{rT}}{u-d} .
+  \end{equation}
+  Note that $p+q\equiv 1$; Section~\ref{sec:exist} discusses when $p,q>0$. We can regard $\{p,q\}$ as an artificially defined probability measure. Its economic meaning is explained below.
+\end{itemize}
+This completes the basic binomial model. Substituting the parameters gives the price of a European call or put. If early exercise is also taken into account, the same model can price American options.
+
+\section{Do the Real-World Probabilities Matter?}
+\begin{itemize}
+  \item Does the model apply to different markets? Suppose two markets have the same stock price today and the same two possible future prices, but different probabilities. Let the probability measures be $P_1=\{P_{1u},P_{1d}\}$ in Market 1 and $P_2=\{P_{2u},P_{2d}\}$ in Market 2, with $P_{1u}>P_{2u}$.
+  \item Since $u>d$, the stock in Market 1 is more likely to end at the high price. It is then natural to think that the call in Market 1 should be more expensive, because it is more likely to be exercised. Is this true?
+  \item Look again at the pricing formula \eqref{eq:f1}. None of its parameters involves the probability of an up or a down move. \textbf{The option prices in the two markets must therefore be identical}, whether or not the probabilities of up and down moves are the same.
+  \item The replication argument explains why. The portfolio we built has the same value at expiry whether the stock goes up or down, so the probabilities of those moves are irrelevant. The portfolios built in the two markets are identical, and so are their values.
+\end{itemize}
+
+\section{Risk-Neutral Probability}
+\begin{itemize}
+  \item Return to $p$ and $q$. They are the same whatever the real-world probabilities are. Since $p+q\equiv1$ and both are positive, we call them the risk-neutral probabilities, and $\{p,q\}$ the risk-neutral measure.
+  \item A world in which everyone is indifferent to risk is called a risk-neutral world. Investors there require no compensation for risk, and the expected return on every security is the risk-free rate.
+  \item We can verify that
+  \begin{equation}
+    \frac{p\cdot uS_0+q\cdot dS_0}{S_0}=e^{rT} .
+  \end{equation}
+  When the up and down probabilities are $p$ and $q$, the expected return on the stock is exactly the risk-free rate. This is why they are called risk-neutral probabilities.
+  \item The pricing formula \eqref{eq:f2} can then be read as the \key{expected future option value, discounted at the risk-free rate}. This is an intuitive way to price: today's price equals the discounted value of the expected future price.
+\end{itemize}
+
+\subsection{Why Introduce It?}
+\begin{itemize}
+  \item It makes the pricing formula more concise and gives it a clearer meaning: the discounted expectation of the future option value.
+  \item Different markets may have different historical probabilities of up and down moves, but as long as the risk-neutral probabilities are the same, the option prices are the same. Risk-neutral probability is best seen as a computational technique that yields a general solution. The resulting price is correct not only in the risk-neutral world but in other worlds as well.
+\end{itemize}
+
+\subsection{Does It Always Exist?}\label{sec:exist}
+\begin{itemize}
+  \item Not necessarily. For $p,q>0$ we need
+  \begin{equation}
+    \key{u>e^{rT}>d} .
+  \end{equation}
+  \item The reason is simple. If $e^{rT}\ge u>d$, nobody would want to invest in the stock; if $u>d\ge e^{rT}$, nobody would want to invest in the risk-free bond. Either case is an arbitrage opportunity, and supply and demand in the market lead to $u>e^{rT}>d$, under which the risk-neutral probabilities exist.
+\end{itemize}
+
+\section{Summary}
+Risk neutrality is not an assumption of the model. It is a computational technique that unifies models of different markets. Once the change of measure from measure theory is introduced, many derivative pricing formulas no longer need to be derived from scratch: it is enough to compute an expectation in the probability space after the change of measure, the so-called risk-neutral measure.
+
+\section{Reference}
+\begin{itemize}
+  \item[$\blacksquare$] Original note (in Chinese):\\ \url{https://zhuanlan.zhihu.com/p/81228344}
+\end{itemize}
+\end{document}

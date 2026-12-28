@@ -1,0 +1,115 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Ps}{\mathbb{P}^*}
+\newcommand{\Es}{\mathbb{E}^{*}}
+\newcommand{\key}[1]{{\color{red}#1}}
+
+\title{Hedging Strategy of\\ American Option}
+\author{Ruming Liu}
+\date{October 2019\\ {\normalsize (English version: December 2026)}}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+The previous note, \emph{American Option and Stopping Process}, covered the martingale properties of American options, the stopped process and the optimal stopping time. This note hedges an American option and compares the result with the European case. The notation is the same: a tilde denotes a discounted price, $Y$ is the option value, $L$ is the payoff from exercise and $\tau^*$ is the optimal stopping time.
+
+\section{Definition of a Hedge}
+\begin{itemize}
+  \item A European option can only be exercised at expiry. The idea of the hedge is that the value $V$ of our portfolio matches the value $Y$ of the option at expiry:
+  \begin{equation}
+    V_T=Y_T^{E} .
+  \end{equation}
+  \item For an American option, the value $V$ of the (self-financing) hedging portfolio and the payoff $L$ should satisfy
+  \begin{equation}\label{eq:def}
+    \text{(1)}\;\; V_t\ge L_t,\ \forall\,t;\qquad \text{(2)}\;\; V_{\tau^*}=L_{\tau^*} .
+  \end{equation}
+  That is, the portfolio must never be worth less than the payoff, so that there is enough money to settle whenever the option is exercised.
+\end{itemize}
+
+\begin{theorem}[Equivalent definition]
+$V$ is a hedge of the American option in the sense of \eqref{eq:def} if and only if
+\begin{equation}\label{eq:equiv}
+  \key{\text{(1)}\;\; V_t\ge Y_t,\ \forall\,t;\qquad \text{(2)}\;\; V_t=Y_t,\ \forall\,t\le\tau^*} .
+\end{equation}
+\end{theorem}
+\begin{proof}
+Suppose \eqref{eq:def} holds.
+
+\emph{Part (2).} As in the European case, the discounted portfolio value $\tilde{V}$ is a martingale, and therefore so is $\tilde{V}^{\tau^*}$. The optimally stopped process $\tilde{Y}^{\tau^*}$ is also a martingale. We have
+\begin{equation}
+  \tilde{V}_T^{\tau^*}=\tilde{V}_{\tau^*}=\tilde{L}_{\tau^*}=\tilde{Y}_{\tau^*}=\tilde{Y}_T^{\tau^*},
+\end{equation}
+\begin{equation}
+  \tilde{V}_t^{\tau^*}=\Es[\tilde{V}_T^{\tau^*}\mid\F_t]=\Es[\tilde{Y}_T^{\tau^*}\mid\F_t]=\tilde{Y}_t^{\tau^*} .
+\end{equation}
+So when $t\le\tau^*$, $\tilde{V}_t=\tilde{Y}_t$ and $V_t=Y_t$.
+
+\emph{Part (1).} The previous note showed that $\tilde{Y}_0=\max_{\tau}\Es[\tilde{L}_\tau]$. Similarly,
+\begin{equation}
+  \tilde{Y}_t=\max_{\tau\ge t}\Es[\tilde{L}_\tau\mid\F_t] .
+\end{equation}
+For every $\tau\ge t$,
+\begin{equation}
+  \Es[\tilde{L}_\tau\mid\F_t]\le\Es[\tilde{V}_\tau\mid\F_t]=\Es[\tilde{V}_T^\tau\mid\F_t]=\tilde{V}_t^\tau=\tilde{V}_{\tau\wedge t}=\tilde{V}_t .
+\end{equation}
+Taking the maximum over $\tau$ gives $\tilde{Y}_t\le\tilde{V}_t$, so $Y_t\le V_t$.
+
+Conversely, \eqref{eq:equiv} implies \eqref{eq:def}, because $Y_t\ge L_t$ for all $t$ and $Y_{\tau^*}=L_{\tau^*}$.
+\end{proof}
+
+\begin{itemize}
+  \item Up to the optimal stopping time, hedging an American option is exactly the same as hedging a European option: $V_t=Y_t$.
+  \item If the option is not exercised at the optimal stopping time, super-hedging occurs afterwards: $V_t\ge Y_t$, and the hedging portfolio is not unique.
+\end{itemize}
+
+\section{Hedging via the Doob--Meyer Decomposition}
+\begin{itemize}
+  \item We have shown that the discounted value $\tilde{Y}$ of an American option is a supermartingale. By the Doob--Meyer decomposition there exist a unique martingale $M$ and a unique increasing predictable process $k$ such that
+  \begin{equation}
+    \tilde{Y}_t=M_t-k_t,\qquad k_0=0 .
+  \end{equation}
+  \item Up to $\tau^*$, $\tilde{Y}_t^{\tau^*}=\tilde{Y}_t$, so $\tilde{Y}$ and $M$ are both martingales, and so is $k=M-\tilde{Y}$. An increasing process that starts at $k_0=0$ and has constant expectation must be zero, so
+  \begin{equation}
+    \key{k_t=0,\qquad \tilde{Y}_t=M_t,\qquad\forall\,t\le\tau^*} .
+  \end{equation}
+  \item We can therefore find hedging parameters $(\lambda,h)$ that replicate the martingale $M$:
+  \begin{equation}
+    \tilde{V}_t=M_t,\qquad\forall\,t .
+  \end{equation}
+  \item This portfolio satisfies the definition of a hedge:
+  \begin{equation}
+  \begin{aligned}
+    \tilde{V}_t&=M_t\ge\tilde{Y}_t\ge\tilde{L}_t, &&\forall\,t,\\
+    \tilde{V}_t&=M_t=\tilde{Y}_t, &&\forall\,t\le\tau^* .
+  \end{aligned}
+  \end{equation}
+\end{itemize}
+
+\section{Summary}
+\begin{itemize}
+  \item Before the optimal stopping time, an American option can be hedged exactly like a European option, and the whole process is a martingale.
+  \item If the option is exercised at the optimal stopping time, the process ends. The hedge is perfect and there is no arbitrage.
+  \item If it is not exercised, the discounted option value becomes a supermartingale and starts to fall below the value of the martingale portfolio built earlier. The shortfall is $k$. The seller can take this amount out and invest it freely. The rest still follows a martingale, which gives a cheaper hedging portfolio.
+\end{itemize}
+
+\section{Reference}
+\begin{itemize}
+  \item[$\blacksquare$] Original note (in Chinese):\\ \url{https://zhuanlan.zhihu.com/p/85319326}
+\end{itemize}
+\end{document}

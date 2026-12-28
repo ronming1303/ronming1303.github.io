@@ -1,0 +1,159 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Ps}{\mathbb{P}^*}
+\newcommand{\Es}{\mathbb{E}^{*}}
+\newcommand{\key}[1]{{\color{red}#1}}
+
+\title{Fundamental Arbitrage Theorems\\ of Mathematical Finance}
+\author{Ruming Liu}
+\date{October 2019\\ {\normalsize (English version: December 2026)}}
+
+\begin{document}
+\maketitle
+
+\section{Setup}
+\begin{itemize}
+  \item Time and states are finite:
+  \begin{equation}
+    t=0,1,\ldots,T,\qquad \Omega=\{\omega_1,\omega_2,\ldots,\omega_n\},\qquad P(\omega_j)>0,\ j=1,\ldots,n .
+  \end{equation}
+  \item There are $k+1$ assets with prices
+  \begin{equation}
+    S_t:=(S_t^0,S_t^1,\ldots,S_t^k),
+  \end{equation}
+  and asset $0$ is the numeraire, $B_t:=S_t^0$.
+  \item The filtration is $\mathbb{F}^S=\{\F_t\}$, where $\F_t$ contains all asset price information up to time $t$:
+  \begin{equation}
+    \F_t=\sigma\big((S_0^0,S_0^1,\ldots,S_0^k),\ldots,(S_t^0,S_t^1,\ldots,S_t^k)\big) .
+  \end{equation}
+\end{itemize}
+
+\begin{definition}[Risk-neutral measure]
+$P^*$ is a risk-neutral measure if
+\begin{enumerate}
+  \item[(1)] $P^*$ is equivalent to $P$, i.e.\ $P^*(\omega_j)>0$ for $j=1,\ldots,n$;
+  \item[(2)] $\tilde{S}^i$ is a $P^*$-martingale for $i=1,\ldots,k$, where $\tilde{S}_t^i:=S_t^i/B_t$.
+\end{enumerate}
+\end{definition}
+Note that $\tilde{S}_t^0\equiv1$, so $\tilde{S}^0$ is always a $P^*$-martingale.
+
+\section{Self-Financing Portfolios}
+\begin{itemize}
+  \item A portfolio is $h_t=(h_t^0,h_t^1,\ldots,h_t^k)$, with value
+  \begin{equation}
+    V_t(h)=\sum_{i=0}^{k}h_t^iS_t^i .
+  \end{equation}
+  \item Its value at time $t+1$ just before rebalancing is $V_{(t+1)-}(h)=\sum_{i=0}^{k}h_t^iS_{t+1}^i$.
+\end{itemize}
+
+\begin{definition}[Self-financing]
+$h$ is a self-financing portfolio if
+\begin{enumerate}
+  \item[(1)] $h$ is an adapted process;
+  \item[(2)] $V_{(t+1)-}(h)=V_{t+1}(h)$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}\label{thm:mart}
+If $P^*$ is a risk-neutral measure and $h$ is self-financing, then \key{$\tilde{V}_t(h):=V_t(h)/B_t$ is a $P^*$-martingale}.
+\end{theorem}
+\begin{proof}
+We have $\tilde{V}_t(h)=\sum_{i=0}^{k}h_t^i\tilde{S}_t^i$ and, by self-financing,
+\begin{equation}
+  \tilde{V}_{t+1}(h)=\tilde{V}_{(t+1)-}(h)=\sum_{i=0}^{k}h_t^i\tilde{S}_{t+1}^i .
+\end{equation}
+Therefore
+\begin{equation}
+  \E^{P^*}[\tilde{V}_{t+1}(h)\mid\F_t]
+  =\E^{P^*}\Big[\sum_{i=0}^{k}h_t^i\tilde{S}_{t+1}^i\,\Big|\,\F_t\Big]
+  =\sum_{i=0}^{k}h_t^i\tilde{S}_t^i=\tilde{V}_t(h) .
+\end{equation}
+\end{proof}
+
+\section{First Fundamental Theorem}
+\begin{definition}[Arbitrage]\leavevmode
+\begin{enumerate}
+  \item[(i)] A self-financing portfolio $h$ is an arbitrage if
+  \begin{equation}
+    \text{(1)}\ V_0(h)=0;\qquad\text{(2)}\ V_T(h)\ge0;\qquad\text{(3)}\ P(V_T(h)>0)>0 .
+  \end{equation}
+  \item[(ii)] The market $S$ is arbitrage-free if no arbitrage portfolio exists.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[First fundamental theorem]
+\key{The market is arbitrage-free $\;\Leftrightarrow\;$ a risk-neutral measure $P^*$ exists.}
+\end{theorem}
+\begin{proof}
+($\Leftarrow$) Suppose $P^*$ exists. Take any self-financing portfolio $h$ with $V_0(h)=0$ and $V_T(h)\ge0$. By Theorem~\ref{thm:mart}, $\tilde{V}(h)$ is a $P^*$-martingale, so
+\begin{equation}
+  \E^{P^*}[\tilde{V}_T(h)]=\E^{P^*}[\tilde{V}_T(h)\mid\F_0]=\tilde{V}_0(h)=0 .
+\end{equation}
+Since $\tilde{V}_T(h)$ is non-negative, it must be identically zero, i.e.\ $P^*(\tilde{V}_T(h)>0)=0$. Because $P$ and $P^*$ are equivalent, $P(\tilde{V}_T(h)>0)=0$ and hence $P(V_T(h)>0)=0$. The third condition for an arbitrage fails, so the market is arbitrage-free.
+
+($\Rightarrow$) The proof is omitted.
+\end{proof}
+
+\section{Second Fundamental Theorem}
+From now on, assume that the market $S$ is arbitrage-free, so that $P^*$ exists.
+
+\begin{definition}[Complete market]\leavevmode
+\begin{enumerate}
+  \item[(1)] A European option with payoff $\xi\in L^0(\F_T)$ at expiry is hedgeable if there exists a self-financing portfolio $h$ such that $V_T(h)=\xi$.
+  \item[(2)] The market $S$ is complete if every payoff $\xi\in L^0(\F_T)$ is hedgeable.
+  \item[(3)] If some $\xi$ cannot be hedged, the market $S$ is incomplete.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Second fundamental theorem]
+\key{An arbitrage-free market is complete $\;\Leftrightarrow\;$ $P^*$ is unique.}
+\end{theorem}
+
+\begin{itemize}
+  \item An incomplete market therefore has many measures $P^*$. For a hedgeable $\xi$ with $V_T(h)=\xi$, every $P^*$ satisfies
+  \begin{equation}
+    \E^{P^*}\Big[\frac{\xi}{B_T}\Big]=\E^{P^*}[\tilde{V}_T(h)]=\tilde{V}_0(h) .
+  \end{equation}
+\end{itemize}
+
+\begin{theorem}
+$\xi\in L^0(\F_T)$ is hedgeable $\;\Leftrightarrow\;$ $\E^{P^*}\big[\xi/B_T\big]$ is the same for all $P^*$.
+\end{theorem}
+
+\begin{itemize}
+  \item If $\xi$ is hedgeable, its discounted expectation is the same under every risk-neutral measure.
+  \item If $\xi$ is not hedgeable, there exist risk-neutral measures $P_1^*$ and $P_2^*$ such that
+  \begin{equation}
+    \E^{P_1^*}\Big[\frac{\xi}{B_T}\Big]\ne\E^{P_2^*}\Big[\frac{\xi}{B_T}\Big] .
+  \end{equation}
+\end{itemize}
+
+\section{Change of Numeraire}
+\begin{itemize}
+  \item Now choose a different numeraire, $\bar{B}_t:=S_t^k$, and let
+  \begin{equation}
+    \bar{S}_t^i=\frac{S_t^i}{S_t^k} .
+  \end{equation}
+  \item As before, $\bar{S}_t^k\equiv1$, and each $\bar{S}^i$ is a martingale under the risk-neutral measure $\bar{P}^*$ associated with this numeraire. In general, $\bar{P}^*\ne P^*$.
+\end{itemize}
+
+\section{Reference}
+\begin{itemize}
+  \item[$\blacksquare$] Original note (in Chinese):\\ \url{https://zhuanlan.zhihu.com/p/86038736}
+\end{itemize}
+\end{document}

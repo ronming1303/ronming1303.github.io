@@ -1,0 +1,128 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Ps}{\mathbb{P}^*}
+\newcommand{\Es}{\mathbb{E}^{*}}
+\newcommand{\key}[1]{{\color{red}#1}}
+
+\title{American Option and\\ Stopping Process}
+\author{Ruming Liu}
+\date{2019\\ {\normalsize (English version: December 2026)}}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+This note discusses the relation between stopped processes and American options. Time is discrete, $t=0,1,\ldots,T$, and $\mathcal{T}$ denotes the set of stopping times with values in $\{0,1,\ldots,T\}$.
+
+\section{Stopped Process}
+\begin{definition}[Stopped process]
+Let $\tau\in\mathcal{T}$ and let $X$ be an $\F_t$-adapted process. The stopped process is
+\begin{equation}
+  X_t^\tau(\omega):=X_{\tau(\omega)\wedge t}(\omega) .
+\end{equation}
+\end{definition}
+In other words, the value of $X$ is frozen from the stopping time onwards.
+
+\begin{theorem}\label{thm:stopped}
+If $\tau\in\mathcal{T}$ and $X$ is a supermartingale, then \key{$X^\tau$ is also a supermartingale}.
+\end{theorem}
+\begin{proof}
+We can write
+\begin{equation}
+  \E[X_{t+1}^\tau\mid\F_t]=\E[X_{(t+1)\wedge\tau}\mid\F_t]
+  =\E\Big[\sum_{s=0}^{t}X_s1_{\{\tau=s\}}+X_{t+1}1_{\{\tau>t\}}\,\Big|\,\F_t\Big] .
+\end{equation}
+Recall the result from an earlier note:
+\begin{equation}
+  \tau\in\mathcal{T}\;\Leftrightarrow\;\{\tau\le t\}\in\F_t\;\Leftrightarrow\;\{\tau>t\}\in\F_t,\quad\forall\,t .
+\end{equation}
+Therefore
+\begin{equation}
+\begin{aligned}
+  \E[X_{t+1}^\tau\mid\F_t]
+  &=\sum_{s=0}^{t}X_s1_{\{\tau=s\}}+\E[X_{t+1}\mid\F_t]\,1_{\{\tau>t\}}\\
+  &\le\sum_{s=0}^{t}X_s1_{\{\tau=s\}}+X_t1_{\{\tau>t\}}=X_{\tau\wedge t}=X_t^\tau .
+\end{aligned}
+\end{equation}
+\end{proof}
+
+\section{Value of an American Option}
+\begin{itemize}
+  \item We now write the earlier method for valuing American options in general form. A tilde denotes a discounted price, $Y$ is the value of the option, $L$ is the payoff from exercising it, and $\Es$ is the expectation under the risk-neutral measure. Then
+  \begin{equation}\label{eq:rec}
+    \tilde{Y}_T=\tilde{L}_T,\qquad
+    \key{\tilde{Y}_t=\Es[\tilde{Y}_{t+1}\mid\F_t]\vee\tilde{L}_t} .
+  \end{equation}
+  \item From the earlier discussion, the stopping time of the American option is
+  \begin{equation}
+    \tau^*=\inf\{t:\tilde{Y}_t=\tilde{L}_t\}=\inf\{t:Y_t=L_t\} .
+  \end{equation}
+  \item The discounted value of an American option is a supermartingale, because
+  \begin{equation}
+    \tilde{Y}_t=\Es[\tilde{Y}_{t+1}\mid\F_t]\vee\tilde{L}_t\ge\Es[\tilde{Y}_{t+1}\mid\F_t] .
+  \end{equation}
+\end{itemize}
+
+\begin{corollary}\label{cor:bound}
+$\Es[\tilde{L}_\tau]\le\tilde{Y}_0$ for all $\tau\in\mathcal{T}$.
+\end{corollary}
+\begin{proof}
+Since $\tau$ is a stopping time and $\tilde{Y}$ is a supermartingale, $\tilde{Y}^\tau$ is a supermartingale by Theorem~\ref{thm:stopped}. Conditioning on $\F_0$ is the same as taking a plain expectation, so
+\begin{equation}
+  \tilde{Y}_0\ge\Es[\tilde{Y}_T^\tau]=\Es[\tilde{Y}_{\tau\wedge T}]=\Es[\tilde{Y}_\tau]\ge\Es[\tilde{L}_\tau] .
+\end{equation}
+\end{proof}
+So no stopping time can give the holder more than $\tilde{Y}_0$. The next section shows that $\tau^*$ attains this bound and is therefore optimal.
+
+\section{Optimal Stopping}
+\begin{theorem}\label{thm:mart}
+\key{$\tilde{Y}^{\tau^*}$ is a martingale}.
+\end{theorem}
+\begin{proof}
+\begin{equation}
+\begin{aligned}
+  \Es[\tilde{Y}_{t+1}^{\tau^*}\mid\F_t]
+  &=\Es\big[\tilde{Y}_{\tau^*}1_{\{\tau^*\le t\}}+\tilde{Y}_{t+1}1_{\{\tau^*>t\}}\mid\F_t\big]\\
+  &=\tilde{Y}_{\tau^*}1_{\{\tau^*\le t\}}+\Es[\tilde{Y}_{t+1}\mid\F_t]\,1_{\{\tau^*>t\}}\\
+  &=\tilde{Y}_{\tau^*}1_{\{\tau^*\le t\}}+\tilde{Y}_t1_{\{\tau^*>t\}}
+  =\tilde{Y}_t^{\tau^*} .
+\end{aligned}
+\end{equation}
+The third equality holds because on $\{\tau^*>t\}$ we have $\tilde{Y}_t>\tilde{L}_t$, so the maximum in \eqref{eq:rec} is attained by $\Es[\tilde{Y}_{t+1}\mid\F_t]$.
+\end{proof}
+Theorem~\ref{thm:stopped} says that a stopped supermartingale is a supermartingale. If we stop at the optimal time $\tau^*$, the stopped process becomes a martingale.
+
+\begin{theorem}
+\begin{equation}
+  \key{\tilde{Y}_0=\max_{\tau\in\mathcal{T}}\Es[\tilde{L}_\tau]=\Es[\tilde{L}_{\tau^*}]} .
+\end{equation}
+\end{theorem}
+\begin{proof}
+By Corollary~\ref{cor:bound}, $\max_\tau\Es[\tilde{L}_\tau]\le\tilde{Y}_0$. On the other hand, by Theorem~\ref{thm:mart},
+\begin{equation}
+  \max_{\tau}\Es[\tilde{L}_\tau]\ge\Es[\tilde{L}_{\tau^*}]=\Es[\tilde{Y}_{\tau^*}]=\Es[\tilde{Y}_T^{\tau^*}]=\tilde{Y}_0^{\tau^*}=\tilde{Y}_0 .
+\end{equation}
+Hence the two sides are equal.
+\end{proof}
+This proves that the earlier method for valuing American options gives the same result as the optimal stopping approach.
+
+\section{Reference}
+\begin{itemize}
+  \item[$\blacksquare$] Original note (in Chinese):\\ \url{https://zhuanlan.zhihu.com/p/82860673}
+\end{itemize}
+\end{document}

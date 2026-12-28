@@ -1,0 +1,116 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Et}{\widetilde{\mathbb{E}}}
+\newcommand{\pt}{\tilde{p}}
+\newcommand{\qt}{\tilde{q}}
+\newcommand{\key}[1]{{\color{red}#1}}
+
+\title{Filtration, Martingale and\\ Conditional Expectation}
+\author{Ruming Liu}
+\date{September 2019\\ {\normalsize (English version: December 2026)}}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+This note introduces conditional expectation, filtrations and the definition of a martingale. The next note connects martingales with the binomial tree and risk-neutral pricing. These ideas also prepare the ground for Markov chains.
+
+\section{Conditional Probability}
+Conditional probability is the probability that one event occurs given that another event has already occurred. $P(A\mid B)$ denotes the probability of $A$ given $B$:
+\begin{equation}
+  P(A\mid B)=\frac{P(AB)}{P(B)},\qquad P(B)>0 .
+\end{equation}
+The expectation taken under this probability is called the conditional expectation.
+
+\section{Filtration}
+We work with $T$ discrete periods.
+\begin{itemize}
+  \item The basic outcomes $\omega_1,\omega_2,\ldots,\omega_n$ of a random experiment are called sample points. The set $\Omega=\{\omega_1,\omega_2,\ldots,\omega_n\}$ is the sample space, with corresponding probabilities $P=\{P_1,P_2,\ldots,P_n\}$.
+  \item Let $S_0,S_1,\ldots,S_T$ be the states at each period, where $S_0$ is a known constant. Define
+  \begin{equation}
+    \F_t:=\sigma(S_0,S_1,\ldots,S_t) .
+  \end{equation}
+  $\F_t$ can be understood as the information in all states up to time $t$, that is, which path the process has taken to reach its current state.
+  \item Define the filtration
+  \begin{equation}
+    \mathbb{F}=\{\F_t\}_{0\le t\le T},
+  \end{equation}
+  which contains the information about all times, all states and all paths.
+  \item Clearly,
+  \begin{equation}
+    \F_{t_1}\subset\F_{t_2}\quad\text{for } t_1<t_2 ,
+  \end{equation}
+  because there is at least as much information at time $t_2$ as at time $t_1$.
+\end{itemize}
+
+\begin{definition}[Measurable and adapted]
+A random variable $\xi_t$ is $\F_t$-measurable if and only if there exists a function $g$ such that $\xi_t=g(S_0,S_1,\ldots,S_t)$. That is, $\xi_t$ depends only on the states up to time $t$. If $\xi_t$ is $\F_t$-measurable for every $t$, then $\xi=\{\xi_t\}$ is called an adapted stochastic process.
+\end{definition}
+
+\section{Properties of Conditional Expectation}
+\begin{enumerate}
+  \item $\E[\xi\mid\F_0]=\E[\xi]$ (the initial state contains no useful information).
+  \item If $\xi$ is $\F_t$-measurable, then $\E[\xi\mid\F_t]=\xi$ ($\xi$ is already determined by past information, so it can be treated as a constant).
+  \item If $\xi$ is independent of $\F_t$, then $\E[\xi\mid\F_t]=\E[\xi]$.
+  \item If $\xi$ is $\F_T$-measurable and $\eta$ is $\F_t$-measurable, then\\ \mbox{$\E[\xi\eta\mid\F_t]=\eta\,\E[\xi\mid\F_t]$}.
+  \item If $t_1<t_2$, then $\key{\E\big[\E[\xi\mid\F_{t_2}]\mid\F_{t_1}\big]=\E[\xi\mid\F_{t_1}]}$ (tower property).
+  \item $\E\big[\E[\xi\mid\F_t]\big]=\E[\xi]$.
+\end{enumerate}
+
+\section{Martingale}
+\begin{definition}[Martingale]
+An adapted process $M$ is a martingale if it satisfies any one of the following three equivalent conditions:
+\begin{align}
+  \text{(I)}\quad & \E[M_{t_2}\mid\F_{t_1}]=M_{t_1}, && \forall\, t_1<t_2; \notag\\
+  \text{(II)}\quad & \key{\E[M_{t+1}\mid\F_t]=M_t}, && \forall\, t<T; \\
+  \text{(III)}\quad & \E[M_T\mid\F_t]=M_t, && \forall\, t\le T. \notag
+\end{align}
+\end{definition}
+
+\begin{proof}[Proof of equivalence]\leavevmode
+\begin{itemize}
+  \item (I) $\Rightarrow$ (II): take $t_1=t$ and $t_2=t+1$.
+  \item (I) $\Rightarrow$ (III): take $t_1=t$ and $t_2=T$. The case $t=T$ is trivial.
+  \item (III) $\Rightarrow$ (I): for all $t_1<t_2$, by the tower property,
+  \begin{equation}
+    \E[M_{t_2}\mid\F_{t_1}]=\E\big[\E[M_T\mid\F_{t_2}]\mid\F_{t_1}\big]=\E[M_T\mid\F_{t_1}]=M_{t_1}.
+  \end{equation}
+  \item (II) $\Rightarrow$ (III): applying the tower property repeatedly,
+  \begin{equation}
+  \begin{aligned}
+    \E[M_T\mid\F_t]&=\E\big[\E[M_T\mid\F_{T-1}]\mid\F_t\big]=\E[M_{T-1}\mid\F_t]\\
+    &=\cdots=\E[M_{t+1}\mid\F_t]=M_t .
+  \end{aligned}
+  \end{equation}
+\end{itemize}
+\end{proof}
+
+\section{Intuition}
+\begin{itemize}
+  \item Suppose a gambler has wealth $M_t$ at time $t$. If the game is fair, the expectation of their future wealth equals their current wealth, regardless of how they have bet in the past (because the expectation is conditional).
+  \item Martingale theory was in fact first used to study betting strategies. The martingale discussed here describes a fair game. Unfair games also exist and are described by supermartingales and submartingales.
+  \item A note on the name: in French, \emph{martingale} has two meanings. One is the ``doubling strategy'', in which the stake is doubled after every loss so that a single win recovers all losses. The other is a strap of a horse's harness. The Chinese term, which refers to a horse's harness strap, comes from the second meaning.
+\end{itemize}
+
+\section{Next}
+The next note shows that in the binomial model, under the risk-neutral measure, the discounted stock price, the discounted value of the hedging portfolio and the discounted option price are all martingales.
+
+\section{Reference}
+\begin{itemize}
+  \item[$\blacksquare$] Original note (in Chinese):\\ \url{https://zhuanlan.zhihu.com/p/83314877}
+\end{itemize}
+\end{document}
